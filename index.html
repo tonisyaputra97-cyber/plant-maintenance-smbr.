@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Plant Maintenance SITE SMBR - Offline Backlog Monitoring">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>PLANT MAINTENANCE | SITE SMBR</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#1d293b;--line:#2b3a50;--text:#edf2f7;--muted:#9aa9bc;--yellow:#f5bd24;--green:#35c78a;--red:#ef6262;--blue:#62a9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101827ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:var(--yellow);color:#111827;display:grid;place-items:center;font-weight:1000;font-size:17px}.brand h1{font-size:15px;letter-spacing:.08em;margin:0}.brand small{color:var(--muted);font-size:11px}
+.wrap{max-width:1200px;margin:auto;padding:22px 4vw 50px}.topline{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{color:var(--yellow);font-weight:800;font-size:11px;letter-spacing:.15em}.topline h2{margin:3px 0;font-size:25px}.muted{color:var(--muted)}button,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--yellow);color:#171717}.btn2{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#51252b;color:#ffdadd}.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel,.unit,.backlog{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:4px}.stat em{font-style:normal;color:var(--yellow);font-size:11px}
+.panel{padding:16px;margin-top:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panel h3{margin:0 0 12px;font-size:16px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font:inherit}input:focus,select:focus,textarea:focus{outline:1px solid var(--yellow)}.filters input{max-width:300px}.filters select{max-width:180px}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.unit{padding:14px}.unithead{display:flex;justify-content:space-between;align-items:center}.unithead strong{font-size:16px}.count{color:var(--yellow);font-weight:800}.backlog{padding:12px;margin-top:10px;background:#101a29}.btop{display:flex;justify-content:space-between;gap:8px;align-items:start}.bcode{font:700 11px ui-monospace,monospace;color:var(--yellow)}.btitle{font-weight:750;margin:4px 0}.meta{font-size:12px;color:var(--muted)}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.pill{font-size:10px;padding:3px 7px;border-radius:20px;background:#29364a;color:#dce5f0}.p1{background:#54272d;color:#ffb7bd}.p2{background:#5b4822;color:#ffdb83}.p3{background:#263c55;color:#b7d9ff}.done{background:#164b3b;color:#a9f1d1}
+.cardactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-top:20px}.tab{background:transparent;color:var(--muted);border-radius:0;padding:10px 12px;border-bottom:2px solid transparent}.tab.active{color:var(--yellow);border-color:var(--yellow)}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted)}.tablewrap{overflow:auto}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{width:min(600px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.dialog h3{margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}.modalfoot{display:flex;justify-content:end;gap:8px;margin-top:16px}
+.notice{background:#352d18;border:1px solid #665321;color:#ffe6a0;padding:11px 13px;border-radius:10px;font-size:12px;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{padding:11px 4vw}.brand h1{font-size:12px}.topline h2{font-size:21px}.units{grid-template-columns:1fr}.grid{gap:8px}.stat{padding:11px}.stat strong{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{padding:9px 10px;font-size:12px}}
+@media print{body{background:white;color:#111}header,.actions,.filters,.tabs,.cardactions,.notice,.no-print{display:none!important}.wrap{max-width:none;padding:0}.panel,.unit,.backlog,.stat{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted,.meta,.stat span{color:#444}.units{grid-template-columns:repeat(2,1fr)}.pill{border:1px solid #aaa;color:#111;background:white}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">SMBR</div><div><h1>PLANT MAINTENANCE</h1><small>SITE SMBR · OFFLINE CONTROL</small></div></div>
+ <div class="actions"><button class="btn2 small" onclick="backupData()">Backup JSON</button><button class="small" onclick="openBacklog()">+ Input Backlog</button></div>
+</header>
+<main class="wrap">
+ <div class="topline"><div><div class="eyebrow">MAINTENANCE CONTROL CENTER</div><h2>Dashboard Monitoring</h2><div class="muted" id="today"></div></div><div class="actions"><button class="btn2" onclick="document.getElementById('restoreFile').click()">Restore Data</button><input id="restoreFile" type="file" accept=".json" hidden onchange="restoreData(event)"><button class="btn2" onclick="printReport()">Cetak / PDF</button><button onclick="exportCSV()">Export CSV</button></div></div>
+ <section class="grid">
+  <div class="stat"><span>Total Unit Aktif</span><strong id="sUnits">0</strong><em>Fleet terdaftar</em></div>
+  <div class="stat"><span>Total Backlog Aktif</span><strong id="sBacklogs">0</strong><em>Belum selesai</em></div>
+  <div class="stat"><span>Prioritas P1</span><strong id="sP1">0</strong><em>Perlu perhatian</em></div>
+  <div class="stat"><span>Selesai Bulan Ini</span><strong id="sDone">0</strong><em>Riwayat perbaikan</em></div>
+ </section>
+ <div class="tabs no-print"><button class="tab active" id="tabBacklogs" onclick="showTab('backlogs')">Daftar Backlog Unit</button><button class="tab" id="tabHistory" onclick="showTab('history')">History Perbaikan</button><button class="tab" id="tabUnits" onclick="showTab('units')">Kelola Unit</button></div>
+ <section id="backlogsView" class="panel">
+  <div class="panelhead"><h3>Backlog per Unit</h3><span class="muted" id="resultCount"></span></div>
+  <div class="filters no-print"><input id="search" placeholder="Cari kode / temuan / unit..." oninput="render()"><select id="priorityFilter" onchange="render()"><option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option></select><select id="statusFilter" onchange="render()"><option value="">Semua Status</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option><option value="completed">Completed</option></select></div>
+  <div class="units" id="unitBacklogs"></div>
+ </section>
+ <section id="historyView" class="panel" hidden><div class="panelhead"><h3>History Perbaikan</h3><button class="btn2 small no-print" onclick="exportHistory()">Export History CSV</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+ <section id="unitsView" class="panel" hidden><div class="panelhead"><h3>Master Unit</h3><button class="small no-print" onclick="addUnit()">+ Tambah Unit</button></div><div class="tablewrap"><table><thead><tr><th>Kode Unit</th><th>Nama Unit</th><th>Model</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="unitRows"></tbody></table></div></section>
+ <div class="notice">MODE OFFLINE: data disimpan pada browser/perangkat ini. Gunakan Backup JSON secara berkala agar data tidak hilang saat data browser dibersihkan atau aplikasi dipindahkan.</div>
+ <footer>PLANT MAINTENANCE · SITE SMBR · OFFLINE VERSION 1.0</footer>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">Input Backlog</h3><div id="modalBody"></div><div class="modalfoot"><button class="btn2" onclick="closeModal()">Batal</button><button onclick="saveModal()">Simpan</button></div></div></div>
+<script>
+const KEY='smbr_plant_offline_v1';
+const seed={
+ units:[
+ {id:'u1',code:'SM 14',name:'Surface Miner SM 14',model:'Wirtgen Surface Miner',active:true},
+ {id:'u2',code:'SM 17',name:'Surface Miner SM 17',model:'Wirtgen Surface Miner',active:true},
+ {id:'u3',code:'SM 18',name:'Surface Miner SM 18',model:'Wirtgen SM 2200',active:true},
+ {id:'u4',code:'WLL 08',name:'Wheel Loader WLL 08',model:'Wheel Loader',active:true},
+ {id:'u5',code:'WLL 09',name:'Wheel Loader WLL 09',model:'Wheel Loader',active:true},
+ {id:'u6',code:'HEX 02',name:'Excavator HEX 02',model:'Excavator',active:true}],
+ backlogs:[
+ {id:'b1',code:'BL-1001',unitId:'u3',title:'Pemeriksaan sistem hidrolik',desc:'Ditemukan indikasi kebocoran pada area hose.',priority:'P1',status:'in_progress',reported:'2026-12-01',assignee:'Tim Mekanik'},
+ {id:'b2',code:'BL-1002',unitId:'u4',title:'Perbaikan lampu kerja',desc:'Lampu kerja sisi kanan tidak menyala.',priority:'P2',status:'open',reported:'2026-12-02',assignee:'Belum ditentukan'},
+ {id:'b3',code:'BL-1003',unitId:'u6',title:'Pengecekan track tension',desc:'Perlu pemeriksaan dan penyetelan.',priority:'P3',status:'open',reported:'2026-12-03',assignee:'Belum ditentukan'}],
+ history:[]};
+let data=load(), mode='new', editingId=null;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x&&x.units?x:structuredClone(seed)}catch(e){return structuredClone(seed)}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateFmt(d){if(!d)return '-';return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
+function statusLabel(s){return ({open:'Open',in_progress:'In Progress',waiting_parts:'Waiting Parts',completed:'Completed',cancelled:'Cancelled'})[s]||s}
+function render(){
+ const active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status));
+ const month=new Date().toISOString().slice(0,7);
+ document.getElementById('sUnits').textContent=data.units.filter(u=>u.active).length;
+ document.getElementById('sBacklogs').textContent=active.length;
+ document.getElementById('sP1').textContent=active.filter(b=>b.priority==='P1').length;
+ document.getElementById('sDone').textContent=data.history.filter(h=>(h.completed||'').slice(0,7)===month).length;
+ const q=(document.getElementById('search')?.value||'').toLowerCase(), pf=document.getElementById('priorityFilter')?.value||'', sf=document.getElementById('statusFilter')?.value||'';
+ let units=data.units.filter(u=>u.active);
+ let html='';
+ units.forEach(u=>{
+  const items=data.backlogs.filter(b=>b.unitId===u.id && (!q||[b.code,b.title,b.desc,u.code].join(' ').toLowerCase().includes(q)) && (!pf||b.priority===pf) && (!sf||b.status===sf));
+  if(!items.length)return;
+  html+=`<article class="unit"><div class="unithead"><strong>${esc(u.code)}</strong><span class="count">${items.length} backlog</span></div><div class="meta">${esc(u.name)}</div>`;
+  items.forEach(b=>{html+=`<div class="backlog"><div class="btop"><div><div class="bcode">${esc(b.code)}</div><div class="btitle">${esc(b.title)}</div></div><span class="pill ${b.priority.toLowerCase()}">${b.priority}</span></div><div class="meta">${esc(b.desc||'Tidak ada deskripsi')}</div><div class="pills"><span class="pill">${statusLabel(b.status)}</span><span class="pill">${dateFmt(b.reported)}</span></div><div class="meta">PIC: ${esc(b.assignee||'-')}</div><div class="cardactions no-print"><button class="btn2 small" onclick="editBacklog('${b.id}')">Edit</button><button class="btn2 small" onclick="completeBacklog('${b.id}')">Selesaikan</button><button class="danger small" onclick="deleteBacklog('${b.id}')">Hapus</button></div></div>`});
+  html+='</article>';
+ });
+ document.getElementById('unitBacklogs').innerHTML=html||'<div class="empty" style="grid-column:1/-1">Tidak ada backlog sesuai filter.</div>';
+ document.getElementById('resultCount').textContent=active.length+' backlog aktif';
+ document.getElementById('historyRows').innerHTML=data.history.slice().sort((a,b)=>(b.completed||'').localeCompare(a.completed||'')).map(h=>`<tr><td>${dateFmt(h.completed)}</td><td>${esc(h.code)}</td><td>${esc(h.unitCode)}</td><td>${esc(h.title)}</td><td>${esc(h.repair)}</td><td>${h.k3?'Ya':'-'} </td><td>${h.lotto?'Ya':'-'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada riwayat perbaikan.</td></tr>';
+ document.getElementById('unitRows').innerHTML=data.units.map(u=>`<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td><td>${esc(u.model||'-')}</td><td>${u.active?'Aktif':'Nonaktif'}</td><td><button class="btn2 small" onclick="editUnit('${u.id}')">Edit</button> <button class="danger small" onclick="removeUnit('${u.id}')">Hapus</button></td></tr>`).join('');
+}
+function showTab(t){['backlogs','history','units'].forEach(x=>{document.getElementById(x+'View').hidden=x!==t;document.getElementById('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t)})}
+function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function unitOptions(id){return data.units.map(u=>`<option value="${u.id}" ${u.id===id?'selected':''}>${esc(u.code)} — ${esc(u.name)}</option>`).join('')}
+function openBacklog(){mode='new';editingId=null;openModal('Input Temuan Backlog',`<div class="formgrid">
+<div class="field"><label>Unit</label><select id="fUnit">${unitOptions(data.units[0]?.id)}</select></div>
+<div class="field"><label>Kode Backlog</label><input id="fCode" placeholder="Otomatis jika kosong"></div>
+<div class="field full"><label>Judul Temuan</label><input id="fTitle" required placeholder="Contoh: Kebocoran hose hidrolik"></div>
+<div class="field full"><label>Deskripsi</label><textarea id="fDesc" rows="3"></textarea></div>
+<div class="field"><label>Prioritas</label><select id="fPriority"><option>P1</option><option selected>P2</option><option>P3</option></select></div>
+<div class="field"><label>Status</label><select id="fStatus"><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option></select></div>
+<div class="field"><label>Tanggal Temuan</label><input id="fDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+<div class="field"><label>PIC / Mekanik</label><input id="fPIC" placeholder="Nama tim / mekanik"></div></div>`)}
+function editBacklog(id){const b=data.backlogs.find(x=>x.id===id);if(!b)return;mode='edit';editingId=id;openModal('Edit Backlog',`<div class="formgrid"><div class="field"><label>Unit</label><select id="fUnit">${unitOptions(b.unitId)}</select></div><div class="field"><label>Kode Backlog</label><input id="fCode" value="${esc(b.code)}"></div><div class="field full"><label>Judul Temuan</label><input id="fTitle" value="${esc(b.title)}"></div><div class="field full"><label>Deskripsi</label><textarea id="fDesc" rows="3">${esc(b.desc)}</textarea></div><div class="field"><label>Prioritas</label><select id="fPriority">${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`)}</select></div><div class="field"><label>Status</label><select id="fStatus">${['open','in_progress','waiting_parts'].map(x=>`<option value="${x}" ${b.status===x?'selected':''}>${statusLabel(x)}</option>`)}</select></div><div class="field"><label>Tanggal Temuan</label><input id="fDate" type="date" value="${b.reported}"></div><div class="field"><label>PIC / Mekanik</label><input id="fPIC" value="${esc(b.assignee)}"></div></div>`)}
+function saveModal(){if(mode==='unitNew'||mode==='unitEdit'){let code=document.getElementById('uCode').value.trim(),name=document.getElementById('uName').value.trim(),model=document.getElementById('uModel').value.trim();if(!code||!name)return alert('Kode dan nama unit wajib diisi.');if(data.units.some(u=>u.code.toLowerCase()===code.toLowerCase()&&u.id!==editingId))return alert('Kode unit sudah digunakan.');if(mode==='unitNew')data.units.push({id:uid(),code,name,model,active:true});else Object.assign(data.units.find(u=>u.id===editingId),{code,name,model});closeModal();persist();return}
+ const unitId=document.getElementById('fUnit').value,title=document.getElementById('fTitle').value.trim();if(!unitId||!title)return alert('Unit dan judul temuan wajib diisi.');
+ const code=document.getElementById('fCode').value.trim()||('BL-'+String(Date.now()).slice(-6));
+ if(data.backlogs.some(b=>b.code.toLowerCase()===code.toLowerCase()&&b.id!==editingId))return alert('Kode backlog sudah digunakan.');
+ const obj={code,unitId,title,desc:document.getElementById('fDesc').value,priority:document.getElementById('fPriority').value,status:document.getElementById('fStatus').value,reported:document.getElementById('fDate').value,assignee:document.getElementById('fPIC').value};
+ if(mode==='edit')Object.assign(data.backlogs.find(b=>b.id===editingId),obj);else data.backlogs.push({id:uid(),...obj});
+ closeModal();persist()}
+function completeBacklog(id){const b=data.backlogs.find(x=>x.id===id);if(!b)return;mode='complete';editingId=id;openModal('Konfirmasi Perbaikan Selesai',`<div class="formgrid"><div class="field full"><label>Temuan</label><input value="${esc(b.title)}" disabled></div><div class="field full"><label>Tindakan perbaikan</label><textarea id="repairText" rows="3" placeholder="Tuliskan tindakan yang dilakukan"></textarea></div><div class="field"><label><input id="k3Check" type="checkbox" style="width:auto"> Verifikasi K3</label></div><div class="field"><label><input id="lottoCheck" type="checkbox" style="width:auto"> Verifikasi LOTTO</label></div></div>`)}
+function deleteBacklog(id){if(confirm('Hapus backlog ini?')){data.backlogs=data.backlogs.filter(b=>b.id!==id);persist()}}
+function addUnit(){mode='unitNew';editingId=null;openModal('Tambah Unit',`<div class="formgrid"><div class="field"><label>Kode Unit</label><input id="uCode" placeholder="Contoh: SM 19"></div><div class="field"><label>Nama Unit</label><input id="uName" placeholder="Nama unit"></div><div class="field full"><label>Model</label><input id="uModel" placeholder="Tipe / model alat"></div></div>`)}
+function editUnit(id){const u=data.units.find(x=>x.id===id);mode='unitEdit';editingId=id;openModal('Edit Unit',`<div class="formgrid"><div class="field"><label>Kode Unit</label><input id="uCode" value="${esc(u.code)}"></div><div class="field"><label>Nama Unit</label><input id="uName" value="${esc(u.name)}"></div><div class="field full"><label>Model</label><input id="uModel" value="${esc(u.model)}"></div></div>`)}
+function removeUnit(id){if(data.backlogs.some(b=>b.unitId===id))return alert('Unit masih memiliki backlog. Pindahkan atau selesaikan backlog terlebih dahulu.');if(confirm('Hapus unit ini?')){data.units=data.units.filter(u=>u.id!==id);persist()}}
+function exportCSV(){const rows=[['Kode Backlog','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code||'',b.title,b.desc,b.priority,statusLabel(b.status),b.reported,b.assignee])];downloadCSV(rows,'laporan_backlog_smbr.csv')}
+function exportHistory(){const rows=[['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],...data.history.map(h=>[h.completed,h.code,h.unitCode,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])];downloadCSV(rows,'history_perbaikan_smbr.csv')}
+function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function printReport(){showTab('backlogs');window.print()}
+function backupData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='backup_plant_maintenance_smbr.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.units||!x.backlogs||!x.history)throw Error();if(confirm('Data saat ini akan diganti dengan data backup. Lanjutkan?')){data=x;persist();alert('Restore berhasil.')}}catch(err){alert('File backup tidak valid.')}e.target.value=''};r.readAsText(f)}
+document.getElementById('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+// Override save for completion workflow
+const originalSave=saveModal;
+saveModal=function(){
+ if(mode==='complete'){
+  const b=data.backlogs.find(x=>x.id===editingId);if(!b)return;
+  const repair=document.getElementById('repairText').value.trim();if(!repair)return alert('Isi tindakan perbaikan terlebih dahulu.');
+  const u=data.units.find(x=>x.id===b.unitId);
+  data.history.push({id:uid(),code:b.code,unitCode:u?.code||'-',title:b.title,repair,k3:document.getElementById('k3Check').checked,lotto:document.getElementById('lottoCheck').checked,completed:new Date().toISOString().slice(0,10)});
+  b.status='completed';b.completed=new Date().toISOString();closeModal();persist();return;
+ }
+ originalSave();
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
