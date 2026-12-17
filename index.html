@@ -46,8 +46,6 @@ input,select,textarea{background:#0d1726;color:var(--text);border:1px solid var(
 input:focus,select:focus,textarea:focus{outline:1px solid var(--yellow)}
 .filters input{max-width:300px}
 .filters select{max-width:180px}
-
-/* Kartu daftar unit */
 .units{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .unit-choice{
  width:100%;text-align:left;padding:18px;
@@ -111,7 +109,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
 .userbox small{color:var(--muted)}
 .hidden{display:none!important}
 .loading{opacity:.65;pointer-events:none}
-.print-brand{display:none}
+.print-only{display:none}
 
 @media(max-width:800px){
  .grid{grid-template-columns:repeat(2,1fr)}
@@ -135,6 +133,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
  .userbox small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  .login-logo{width:120px;height:120px}
 }
+
+@page{size:A4;margin:14mm}
+
 @media print{
  body{background:white;color:#111}
  header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}
@@ -143,15 +144,46 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
  .muted,.meta,.stat span{color:#444}
  .units{grid-template-columns:repeat(2,1fr)}
  .pill{border:1px solid #aaa;color:#111;background:white}
- .print-brand{display:flex;align-items:center;gap:18px;padding:10px 0 18px;margin-bottom:18px;border-bottom:2px solid #222}
- .print-brand img{width:90px;height:90px;object-fit:contain}
- .print-brand h2{margin:0;font-size:20px;color:#111}
- .print-brand p{margin:3px 0;font-size:12px;color:#333}
+
+ body.printing{background:white!important}
+ body.printing>*:not(#printBacklogs){display:none!important}
+ body.printing>#printBacklogs{
+  display:block!important;
+  background:white!important;
+  color:#111!important;
+  font-family:Arial,sans-serif;
+  font-size:11px;
+ }
+ .print-header{
+  border-bottom:2px solid #222;
+  padding-bottom:12px;
+  margin-bottom:18px;
+ }
+ .print-header h1{font-size:21px;margin:0}
+ .print-header h2{font-size:16px;margin:3px 0}
+ .print-header p{margin:4px 0}
+ .print-unit{margin:18px 0;page-break-inside:auto}
+ .print-unit h2{
+  font-size:16px;
+  border-bottom:1px solid #555;
+  padding-bottom:6px;
+ }
+ .print-item{
+  border:1px solid #aaa;
+  padding:9px;
+  margin:8px 0;
+  color:#111;
+  page-break-inside:avoid;
+ }
+ .print-item p{margin:4px 0}
+ .print-muted{color:#444}
 }
 </style>
 </head>
 
 <body>
+
+<div id="printBacklogs" class="print-only"></div>
 
 <div class="login-screen" id="loginScreen">
  <div class="login-card">
@@ -180,15 +212,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
 </header>
 
 <main class="wrap">
- <div class="print-brand">
-  <img src="assets/logo_pt_psp.png" alt="Logo PSP">
-  <div>
-   <h2>PLANT MAINTENANCE</h2>
-   <p>SITE SMBR · MAINTENANCE CONTROL CENTER</p>
-   <p>LAPORAN MONITORING BACKLOG</p>
-  </div>
- </div>
-
  <div class="topline">
   <div>
    <div class="eyebrow">MAINTENANCE CONTROL CENTER</div>
@@ -204,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
  </div>
 
  <section class="grid">
-  <div class="stat"><span>Total Unit Aktif</span><strong id="sUnits">0</strong><em>Fleet terdaftar</em></div>
+  <div class="stat"><span>Total Unit RFU</span><strong id="sUnits">0</strong><em>Ready For Use</em></div>
   <div class="stat"><span>Total Backlog Aktif</span><strong id="sBacklogs">0</strong><em>Belum selesai</em></div>
   <div class="stat"><span>Prioritas P1</span><strong id="sP1">0</strong><em>Perlu perhatian</em></div>
   <div class="stat"><span>Selesai Bulan Ini</span><strong id="sDone">0</strong><em>Riwayat perbaikan</em></div>
@@ -236,12 +259,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
      <div class="detail-subtitle" id="selectedUnitSubtitle"></div>
     </div>
    </div>
-
    <div class="panelhead">
     <h3>Daftar Backlog</h3>
     <span class="muted" id="resultCount"></span>
    </div>
-
    <div class="filters no-print">
     <input id="search" placeholder="Cari kode / temuan..." oninput="render()">
     <select id="priorityFilter" onchange="render()">
@@ -257,7 +278,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
      <option value="cancelled">Cancelled</option>
     </select>
    </div>
-
    <div id="unitBacklogs"></div>
   </div>
  </section>
@@ -283,7 +303,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
  </section>
 
  <div class="notice">MODE ONLINE: data backlog, unit, dan riwayat tersimpan di database pusat Supabase dan dapat diakses oleh pengguna yang sudah login.</div>
- <footer>PLANT MAINTENANCE · SITE SMBR · SUPABASE VERSION 2.1</footer>
+ <footer>PLANT MAINTENANCE · SITE SMBR · SUPABASE VERSION 2.2</footer>
 </main>
 
 <div class="modal" id="modal">
@@ -316,17 +336,29 @@ function esc(s){
 }
 function dateFmt(d){
  if(!d)return '-';
- return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+ return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{
+  day:'2-digit',month:'short',year:'numeric'
+ });
 }
 function statusLabel(s){
- return ({open:'Open',in_progress:'In Progress',waiting_parts:'Waiting Parts',completed:'Completed',cancelled:'Cancelled'})[s]||s;
+ return ({
+  open:'Open',in_progress:'In Progress',
+  waiting_parts:'Waiting Parts',
+  completed:'Completed',cancelled:'Cancelled'
+ })[s]||s||'-';
 }
 function notify(message){alert(message)}
-function setBusy(v){busy=v;document.body.classList.toggle('loading',v);$('saveButton').disabled=v}
+function setBusy(v){
+ busy=v;
+ document.body.classList.toggle('loading',v);
+ $('saveButton').disabled=v;
+}
 function isAdmin(){return userRole==='admin'}
 
 function applyPermissions(){
- document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));
+ document.querySelectorAll('.admin-only').forEach(el=>
+  el.classList.toggle('hidden',!isAdmin())
+ );
  $('restoreButton').classList.toggle('hidden',!isAdmin());
 }
 
@@ -349,7 +381,10 @@ async function initialize(){
   weekday:'long',day:'numeric',month:'long',year:'numeric'
  });
  const {data:{session},error}=await db.auth.getSession();
- if(error){$('loginMessage').textContent=error.message;return}
+ if(error){
+  $('loginMessage').textContent=error.message;
+  return;
+ }
  if(session)await acceptSession(session);
 
  db.auth.onAuthStateChange(async(_event,session)=>{
@@ -410,7 +445,6 @@ async function refreshAll(){
    k3:x.k3,lotto:x.lotto,completed:x.completed_on
   }));
 
-  // Jika unit yang sedang dibuka sudah tidak tersedia, kembali ke daftar.
   if(selectedUnitId&&!data.units.some(u=>u.id===selectedUnitId&&u.active)){
    selectedUnitId=null;
   }
@@ -422,15 +456,19 @@ async function refreshAll(){
 }
 
 function render(){
- const active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status));
+ const active=data.backlogs.filter(b=>
+  !['completed','cancelled'].includes(b.status)
+ );
  const month=new Date().toISOString().slice(0,7);
 
- $('sUnits').textContent=data.units.filter(u=>u.active).length;
+ // Total Unit RFU = unit dengan active true.
+ $('sUnits').textContent=data.units.filter(u=>u.active===true).length;
  $('sBacklogs').textContent=active.length;
  $('sP1').textContent=active.filter(b=>b.priority==='P1').length;
- $('sDone').textContent=data.history.filter(h=>(h.completed||'').slice(0,7)===month).length;
+ $('sDone').textContent=data.history.filter(h=>
+  (h.completed||'').slice(0,7)===month
+ ).length;
 
- // Tampilan awal: hanya kartu unit.
  const listView=$('unitListView');
  const detailView=$('unitDetailView');
 
@@ -438,8 +476,8 @@ function render(){
   listView.hidden=false;
   detailView.hidden=true;
 
-  const units=data.units.filter(u=>u.active);
-  $('unitCountLabel').textContent=units.length+' unit aktif';
+  const units=data.units.filter(u=>u.active===true);
+  $('unitCountLabel').textContent=units.length+' unit RFU';
 
   $('unitCards').innerHTML=units.map(u=>{
    const count=active.filter(b=>b.unitId===u.id).length;
@@ -454,7 +492,8 @@ function render(){
     <div class="unit-choice-count">${count} backlog aktif</div>
     <div class="unit-choice-hint">${total} total temuan · Klik untuk melihat backlog →</div>
    </button>`;
-  }).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada unit aktif.</div>';
+  }).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada unit RFU.</div>';
+
  }else{
   listView.hidden=true;
   detailView.hidden=false;
@@ -527,7 +566,7 @@ function render(){
    <td><b>${esc(u.code)}</b></td>
    <td>${esc(u.name)}</td>
    <td>${esc(u.model||'-')}</td>
-   <td>${u.active?'Aktif':'Nonaktif'}</td>
+   <td>${u.active?'RFU':'Non-RFU'}</td>
    <td>${isAdmin()?`
     <button class="btn2 small" onclick="editUnit('${u.id}')">Edit</button>
     <button class="danger small" onclick="removeUnit('${u.id}')">Hapus</button>
@@ -584,7 +623,7 @@ function openBacklog(){
  editingId=null;
 
  if(!data.units.some(u=>u.active))
-  return notify('Belum ada unit aktif. Hubungi Admin.');
+  return notify('Belum ada unit RFU. Hubungi Admin.');
 
  const defaultUnit=data.units.find(u=>u.id===selectedUnitId&&u.active)
   ||data.units.find(u=>u.active);
@@ -947,11 +986,74 @@ function exportHistory(){
  downloadCSV(rows,'history_perbaikan_smbr.csv');
 }
 
+// CETAK SEMUA BACKLOG, DIKELOMPOKKAN BERDASARKAN UNIT.
 function printReport(){
- // Cetak seluruh daftar unit, bukan hanya satu unit yang sedang dibuka.
- selectedUnitId=null;
- showTab('backlogs');
- render();
+ const box=$('printBacklogs');
+ const totalRFU=data.units.filter(u=>u.active===true).length;
+
+ let html=`
+  <div class="print-header">
+   <h1>PLANT MAINTENANCE</h1>
+   <h2>SITE SMBR</h2>
+   <h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
+   <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+   <p>Total Unit RFU: ${totalRFU} / ${data.units.length}</p>
+   <hr>
+  </div>
+ `;
+
+ data.units.forEach(unit=>{
+  const items=data.backlogs.filter(
+   b=>String(b.unitId)===String(unit.id)
+  );
+
+  html+=`
+   <section class="print-unit">
+    <h2>${esc(unit.code||unit.name)}</h2>
+    <p class="print-muted">
+     Nama Unit: ${esc(unit.name||'-')}<br>
+     Model: ${esc(unit.model||'-')}<br>
+     Status: ${unit.active===true?'RFU':'Non-RFU'}<br>
+     Total Backlog: ${items.length}
+    </p>
+  `;
+
+  if(items.length===0){
+   html+=`
+    <div class="print-item">
+     Tidak ada backlog pada unit ini.
+    </div>
+   `;
+  }else{
+   items.forEach((b,index)=>{
+    html+=`
+     <div class="print-item">
+      <strong>BACKLOG ${index+1}</strong>
+      <p><b>Kode:</b> ${esc(b.code||'-')}</p>
+      <p><b>Temuan:</b> ${esc(b.title||'-')}</p>
+      <p><b>Deskripsi:</b> ${esc(b.desc||'-')}</p>
+      <p><b>Prioritas:</b> ${esc(b.priority||'-')}</p>
+      <p><b>Status:</b> ${esc(statusLabel(b.status))}</p>
+      <p><b>Tanggal:</b> ${dateFmt(b.reported)}</p>
+      <p><b>PIC / Mekanik:</b> ${esc(b.assignee||'-')}</p>
+     </div>
+    `;
+   });
+  }
+
+  html+=`</section>`;
+ });
+
+ box.innerHTML=html;
+ document.body.classList.add('printing');
+
+ const cleanup=()=>{
+  document.body.classList.remove('printing');
+  box.innerHTML='';
+  window.removeEventListener('afterprint',cleanup);
+ };
+
+ window.addEventListener('afterprint',cleanup);
  window.print();
 }
 
