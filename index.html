@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,1148 +6,147 @@
 <meta name="theme-color" content="#111827">
 <meta name="description" content="Plant Maintenance SITE SMBR - Backlog Monitoring">
 <title>PLANT MAINTENANCE | SITE SMBR</title>
-
 <style>
-:root{
- --bg:#0b1220;--panel:#151f30;--panel2:#1d293b;
- --line:#2b3a50;--text:#edf2f7;--muted:#9aa9bc;
- --yellow:#f5bd24;--green:#35c78a;--red:#ef6262;--blue:#62a9f5
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#1d293b;--line:#2b3a50;--text:#edf2f7;--muted:#9aa9bc;--yellow:#f5bd24;--green:#35c78a;--red:#ef6262;--blue:#62a9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
 header{position:sticky;top:0;z-index:5;background:#101827ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 4vw;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:15px}
-.logo-img{width:82px;height:82px;object-fit:contain;flex-shrink:0}
-.brand h1{font-size:15px;letter-spacing:.08em;margin:0}
-.brand small{color:var(--muted);font-size:11px}
-.wrap{max-width:1200px;margin:auto;padding:22px 4vw 50px}
-.topline{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.eyebrow{color:var(--yellow);font-weight:800;font-size:11px;letter-spacing:.15em}
-.topline h2{margin:3px 0;font-size:25px}
-.muted{color:var(--muted)}
-button,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--yellow);color:#171717}
-button:disabled{opacity:.5;cursor:not-allowed}
-.btn2{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.danger{background:#51252b;color:#ffdadd}
-.small{padding:6px 9px;font-size:12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
-.stat,.panel,.unit,.backlog{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.stat{padding:15px}
-.stat span{color:var(--muted);font-size:12px}
-.stat strong{display:block;font-size:27px;margin-top:4px}
-.stat em{font-style:normal;color:var(--yellow);font-size:11px}
-.panel{padding:16px;margin-top:16px}
-.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.panel h3{margin:0 0 12px;font-size:16px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-input,select,textarea{background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font:inherit}
-input:focus,select:focus,textarea:focus{outline:1px solid var(--yellow)}
-.filters input{max-width:300px}
-.filters select{max-width:180px}
-.units{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.unit-choice{
- width:100%;text-align:left;padding:18px;
- background:linear-gradient(145deg,#1d2b40,#121c2c);
- color:var(--text);border:1px solid var(--line);
- border-radius:15px;transition:.2s;min-height:145px
-}
-.unit-choice:hover{border-color:var(--yellow);transform:translateY(-2px)}
-.unit-choice:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
-.unit-choice-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.unit-choice-code{font-size:21px;font-weight:900;color:var(--yellow)}
-.unit-choice-name{color:var(--muted);font-size:12px;margin-top:4px}
-.unit-choice-count{font-size:13px;font-weight:800;margin-top:18px}
-.unit-choice-hint{font-size:11px;color:var(--muted);margin-top:4px}
-.unit-icon{font-size:23px}
-.unit{padding:14px}
-.unithead{display:flex;justify-content:space-between;align-items:center}
-.unithead strong{font-size:16px}
-.count{color:var(--yellow);font-weight:800}
-.backlog{padding:12px;margin-top:10px;background:#101a29}
-.btop{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.bcode{font:700 11px ui-monospace,monospace;color:var(--yellow)}
-.btitle{font-weight:750;margin:4px 0}
-.meta{font-size:12px;color:var(--muted)}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
-.pill{font-size:10px;padding:3px 7px;border-radius:20px;background:#29364a;color:#dce5f0}
-.p1{background:#54272d;color:#ffb7bd}
-.p2{background:#5b4822;color:#ffdb83}
-.p3{background:#263c55;color:#b7d9ff}
-.done{background:#164b3b;color:#a9f1d1}
-.cardactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.empty{padding:22px;text-align:center;color:var(--muted)}
-.detail-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.detail-title{font-size:19px;font-weight:850}
-.detail-subtitle{color:var(--muted);font-size:12px}
-.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-top:20px}
-.tab{background:transparent;color:var(--muted);border-radius:0;padding:10px 12px;border-bottom:2px solid transparent}
-.tab.active{color:var(--yellow);border-color:var(--yellow)}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px}
-th{color:var(--muted)}
-.tablewrap{overflow:auto}
-.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.dialog{width:min(600px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.dialog h3{margin:0 0 14px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.field{display:flex;flex-direction:column;gap:5px}
-.field.full{grid-column:1/-1}
-.field label{font-size:12px;color:var(--muted)}
-.modalfoot{display:flex;justify-content:end;gap:8px;margin-top:16px}
-.notice{background:#352d18;border:1px solid #665321;color:#ffe6a0;padding:11px 13px;border-radius:10px;font-size:12px;margin-top:16px}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
-.login-screen{position:fixed;inset:0;z-index:50;background:linear-gradient(145deg,#0b1220,#17243a);display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 70px #0006}
-.login-logo{width:140px;height:140px;object-fit:contain;display:block;margin:0 auto 18px}
-.login-card h2{font-size:18px;margin:0}
-.login-card p{color:var(--muted);font-size:13px;margin:7px 0 20px}
-.login-card button{width:100%}
-.userbox{display:flex;align-items:center;gap:8px}
-.userbox small{color:var(--muted)}
-.hidden{display:none!important}
-.loading{opacity:.65;pointer-events:none}
-.print-only{display:none}
-
-@media(max-width:800px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .units{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:520px){
- header{padding:11px 4vw}
- .logo-img{width:62px;height:62px}
- .brand{gap:9px}
- .brand h1{font-size:12px}
- .brand small{font-size:10px}
- .topline h2{font-size:21px}
- .units{grid-template-columns:1fr}
- .grid{gap:8px}
- .stat{padding:11px}
- .stat strong{font-size:23px}
- .formgrid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .actions .btn{padding:9px 10px;font-size:12px}
- .userbox{max-width:130px;overflow:hidden}
- .userbox small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
- .login-logo{width:120px;height:120px}
-}
-
-@page{size:A4;margin:14mm}
-
+.brand{display:flex;align-items:center;gap:15px}.logo-img{width:82px;height:82px;object-fit:contain;flex-shrink:0}.brand h1{font-size:15px;letter-spacing:.08em;margin:0}.brand small{color:var(--muted);font-size:11px}
+.wrap{max-width:1200px;margin:auto;padding:22px 4vw 50px}.topline{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{color:var(--yellow);font-weight:800;font-size:11px;letter-spacing:.15em}.topline h2{margin:3px 0;font-size:25px}.muted{color:var(--muted)}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--yellow);color:#171717}button:disabled{opacity:.5;cursor:not-allowed}.btn2{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#51252b;color:#ffdadd}.small{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel,.unit,.backlog{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:4px}.stat em{font-style:normal;color:var(--yellow);font-size:11px}.panel{padding:16px;margin-top:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panel h3{margin:0 0 12px;font-size:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select,textarea{background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font:inherit}input:focus,select:focus,textarea:focus{outline:1px solid var(--yellow)}.filters input{max-width:300px}.filters select{max-width:180px}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.unit-choice{width:100%;text-align:left;padding:18px;background:linear-gradient(145deg,#1d2b40,#121c2c);color:var(--text);border:1px solid var(--line);border-radius:15px;transition:.2s;min-height:145px}.unit-choice:hover{border-color:var(--yellow);transform:translateY(-2px)}.unit-choice:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}.unit-choice-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.unit-choice-code{font-size:21px;font-weight:900;color:var(--yellow)}.unit-choice-name{color:var(--muted);font-size:12px;margin-top:4px}.unit-choice-count{font-size:13px;font-weight:800;margin-top:18px}.unit-choice-hint{font-size:11px;color:var(--muted);margin-top:4px}.unit-icon{font-size:23px}
+.unit{padding:14px}.unithead{display:flex;justify-content:space-between;align-items:center}.unithead strong{font-size:16px}.count{color:var(--yellow);font-weight:800}.backlog{padding:12px;margin-top:10px;background:#101a29}.btop{display:flex;justify-content:space-between;gap:8px;align-items:start}.bcode{font:700 11px ui-monospace,monospace;color:var(--yellow)}.btitle{font-weight:750;margin:4px 0}.meta{font-size:12px;color:var(--muted)}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.pill{font-size:10px;padding:3px 7px;border-radius:20px;background:#29364a;color:#dce5f0}.p1{background:#54272d;color:#ffb7bd}.p2{background:#5b4822;color:#ffdb83}.p3{background:#263c55;color:#b7d9ff}.done{background:#164b3b;color:#a9f1d1}.cardactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.detail-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.detail-title{font-size:19px;font-weight:850}.detail-subtitle{color:var(--muted);font-size:12px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-top:20px}.tab{background:transparent;color:var(--muted);border-radius:0;padding:10px 12px;border-bottom:2px solid transparent}.tab.active{color:var(--yellow);border-color:var(--yellow)}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted)}.tablewrap{overflow:auto}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{width:min(600px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.dialog h3{margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}.modalfoot{display:flex;justify-content:end;gap:8px;margin-top:16px}
+.notice{background:#352d18;border:1px solid #665321;color:#ffe6a0;padding:11px 13px;border-radius:10px;font-size:12px;margin-top:16px}footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+.login-screen{position:fixed;inset:0;z-index:50;background:linear-gradient(145deg,#0b1220,#17243a);display:flex;align-items:center;justify-content:center;padding:20px}.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 70px #0006}.login-logo{width:140px;height:140px;object-fit:contain;display:block;margin:0 auto 18px}.login-card h2{font-size:18px;margin:0}.login-card p{color:var(--muted);font-size:13px;margin:7px 0 20px}.login-card button{width:100%}.userbox{display:flex;align-items:center;gap:8px}.userbox small{color:var(--muted)}.hidden{display:none!important}.loading{opacity:.65;pointer-events:none}.print-only{display:none}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{padding:11px 4vw}.logo-img{width:62px;height:62px}.brand{gap:9px}.brand h1{font-size:12px}.brand small{font-size:10px}.topline h2{font-size:21px}.units{grid-template-columns:1fr}.grid{gap:8px}.stat{padding:11px}.stat strong{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{padding:9px 10px;font-size:12px}.userbox{max-width:130px;overflow:hidden}.userbox small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.login-logo{width:120px;height:120px}}
+/* Ruang header disisihkan untuk logo berulang pada hasil cetak. */
+@page{size:A4;margin:34mm 14mm 14mm 14mm}
 @media print{
- body{background:white;color:#111}
- header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}
- .wrap{max-width:none;padding:0}
- .panel,.unit,.backlog,.stat,.unit-choice{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}
- .muted,.meta,.stat span{color:#444}
- .units{grid-template-columns:repeat(2,1fr)}
- .pill{border:1px solid #aaa;color:#111;background:white}
-
- body.printing{background:white!important}
- body.printing>*:not(#printBacklogs){display:none!important}
- body.printing>#printBacklogs{
-  display:block!important;
-  background:white!important;
-  color:#111!important;
-  font-family:Arial,sans-serif;
-  font-size:11px;
- }
- .print-header{
-  border-bottom:2px solid #222;
-  padding-bottom:12px;
-  margin-bottom:18px;
- }
- .print-header h1{font-size:21px;margin:0}
- .print-header h2{font-size:16px;margin:3px 0}
- .print-header p{margin:4px 0}
- .print-unit{margin:18px 0;page-break-inside:auto}
- .print-unit h2{
-  font-size:16px;
-  border-bottom:1px solid #555;
-  padding-bottom:6px;
- }
- .print-item{
-  border:1px solid #aaa;
-  padding:9px;
-  margin:8px 0;
-  color:#111;
-  page-break-inside:avoid;
- }
- .print-item p{margin:4px 0}
- .print-muted{color:#444}
+ body{background:white;color:#111}header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}.wrap{max-width:none;padding:0}
+ .panel,.unit,.backlog,.stat,.unit-choice{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted,.meta,.stat span{color:#444}.units{grid-template-columns:repeat(2,1fr)}.pill{border:1px solid #aaa;color:#111;background:white}
+ body.printing{background:white!important}body.printing>*:not(#printBacklogs){display:none!important}body.printing>#printBacklogs{display:block!important;background:white!important;color:#111!important;font-family:Arial,sans-serif;font-size:11px}
+ /* Fixed element di area print diulang browser pada setiap halaman. */
+ .print-logo-repeat{display:block!important;position:fixed!important;top:-29mm!important;left:0!important;right:0!important;width:100%!important;height:24mm!important;text-align:center!important;z-index:99999!important}
+ .print-logo-repeat img{display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;margin:0 auto!important}
+ .print-header{border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:18px}.print-header h1{font-size:21px;margin:0}.print-header h2{font-size:16px;margin:3px 0}.print-header p{margin:4px 0}
+ .print-unit{margin:18px 0;page-break-inside:auto}.print-unit h2{font-size:16px;border-bottom:1px solid #555;padding-bottom:6px}.print-item{border:1px solid #aaa;padding:9px;margin:8px 0;color:#111;page-break-inside:avoid}.print-item p{margin:4px 0}.print-muted{color:#444}
 }
 </style>
 </head>
-
 <body>
-
 <div id="printBacklogs" class="print-only"></div>
-
-<div class="login-screen" id="loginScreen">
- <div class="login-card">
-  <img src="assets/logo_pt_psp.png" alt="Logo PSP" class="login-logo">
-  <h2>PLANT MAINTENANCE</h2>
-  <p>SITE SMBR · MAINTENANCE CONTROL CENTER<br>Silakan masuk menggunakan akun Google.</p>
-  <button id="loginButton" onclick="loginGoogle()">Masuk dengan Google</button>
-  <div id="loginMessage" class="muted" style="font-size:12px;margin-top:12px"></div>
- </div>
-</div>
-
-<header>
- <div class="brand">
-  <img src="assets/logo_pt_psp.png" alt="Logo PSP" class="logo-img">
-  <div>
-   <h1>PLANT MAINTENANCE</h1>
-   <small>SITE SMBR · ONLINE CONTROL</small>
-  </div>
- </div>
- <div class="actions">
-  <div class="userbox"><small id="userInfo">Memuat akun...</small></div>
-  <button class="btn2 small" onclick="backupData()">Backup JSON</button>
-  <button class="small" onclick="openBacklog()">+ Input Backlog</button>
-  <button class="btn2 small" onclick="logout()">Keluar</button>
- </div>
+<div class="login-screen" id="loginScreen"><div class="login-card">
+ <img src="assets/logo_pt_psp.png" alt="Logo PSP" class="login-logo">
+ <h2>PLANT MAINTENANCE</h2><p>SITE SMBR · MAINTENANCE CONTROL CENTER<br>Silakan masuk menggunakan akun Google.</p>
+ <button id="loginButton" onclick="loginGoogle()">Masuk dengan Google</button><div id="loginMessage" class="muted" style="font-size:12px;margin-top:12px"></div>
+</div></div>
+<header><div class="brand"><img src="assets/logo_pt_psp.png" alt="Logo PSP" class="logo-img"><div><h1>PLANT MAINTENANCE</h1><small>SITE SMBR · ONLINE CONTROL</small></div></div>
+ <div class="actions"><div class="userbox"><small id="userInfo">Memuat akun...</small></div><button class="btn2 small" onclick="backupData()">Backup JSON</button><button class="small" onclick="openBacklog()">+ Input Backlog</button><button class="btn2 small" onclick="logout()">Keluar</button></div>
 </header>
-
 <main class="wrap">
- <div class="topline">
-  <div>
-   <div class="eyebrow">MAINTENANCE CONTROL CENTER</div>
-   <h2>Dashboard Monitoring</h2>
-   <div class="muted" id="today"></div>
-  </div>
-  <div class="actions">
-   <button class="btn2" id="restoreButton" onclick="document.getElementById('restoreFile').click()">Restore Data</button>
-   <input id="restoreFile" type="file" accept=".json" hidden onchange="restoreData(event)">
-   <button class="btn2" onclick="printReport()">Cetak / PDF</button>
-   <button onclick="exportCSV()">Export CSV</button>
-  </div>
- </div>
-
- <section class="grid">
-  <div class="stat"><span>Total Unit RFU</span><strong id="sUnits">0</strong><em>Ready For Use</em></div>
-  <div class="stat"><span>Total Backlog Aktif</span><strong id="sBacklogs">0</strong><em>Belum selesai</em></div>
-  <div class="stat"><span>Prioritas P1</span><strong id="sP1">0</strong><em>Perlu perhatian</em></div>
-  <div class="stat"><span>Selesai Bulan Ini</span><strong id="sDone">0</strong><em>Riwayat perbaikan</em></div>
- </section>
-
- <div class="tabs no-print">
-  <button class="tab active" id="tabBacklogs" onclick="showTab('backlogs')">Daftar Unit</button>
-  <button class="tab" id="tabHistory" onclick="showTab('history')">History Perbaikan</button>
-  <button class="tab" id="tabUnits" onclick="showTab('units')">Kelola Unit</button>
- </div>
-
- <section id="backlogsView" class="panel">
-  <div id="unitListView">
-   <div class="panelhead">
-    <div>
-     <h3>Daftar Unit</h3>
-     <div class="muted">Pilih unit untuk melihat backlog.</div>
-    </div>
-    <span class="muted" id="unitCountLabel"></span>
-   </div>
-   <div class="units" id="unitCards"></div>
-  </div>
-
-  <div id="unitDetailView" hidden>
-   <div class="detail-toolbar">
-    <button class="btn2 small no-print" onclick="backToUnits()">← Kembali ke Daftar Unit</button>
-    <div>
-     <div class="detail-title" id="selectedUnitTitle">Backlog Unit</div>
-     <div class="detail-subtitle" id="selectedUnitSubtitle"></div>
-    </div>
-   </div>
-   <div class="panelhead">
-    <h3>Daftar Backlog</h3>
-    <span class="muted" id="resultCount"></span>
-   </div>
-   <div class="filters no-print">
-    <input id="search" placeholder="Cari kode / temuan..." oninput="render()">
-    <select id="priorityFilter" onchange="render()">
-     <option value="">Semua Prioritas</option>
-     <option>P1</option><option>P2</option><option>P3</option>
-    </select>
-    <select id="statusFilter" onchange="render()">
-     <option value="">Semua Status</option>
-     <option value="open">Open</option>
-     <option value="in_progress">In Progress</option>
-     <option value="waiting_parts">Waiting Parts</option>
-     <option value="completed">Completed</option>
-     <option value="cancelled">Cancelled</option>
-    </select>
-   </div>
-   <div id="unitBacklogs"></div>
+ <div class="topline"><div><div class="eyebrow">MAINTENANCE CONTROL CENTER</div><h2>Dashboard Monitoring</h2><div class="muted" id="today"></div></div>
+ <div class="actions"><button class="btn2" id="restoreButton" onclick="document.getElementById('restoreFile').click()">Restore Data</button><input id="restoreFile" type="file" accept=".json" hidden onchange="restoreData(event)"><button class="btn2" onclick="printReport()">Cetak / PDF</button><button onclick="exportCSV()">Export CSV</button></div></div>
+ <section class="grid"><div class="stat"><span>Total Unit RFU</span><strong id="sUnits">0</strong><em>Ready For Use</em></div><div class="stat"><span>Total Backlog Aktif</span><strong id="sBacklogs">0</strong><em>Belum selesai</em></div><div class="stat"><span>Prioritas P1</span><strong id="sP1">0</strong><em>Perlu perhatian</em></div><div class="stat"><span>Selesai Bulan Ini</span><strong id="sDone">0</strong><em>Riwayat perbaikan</em></div></section>
+ <div class="tabs no-print"><button class="tab active" id="tabBacklogs" onclick="showTab('backlogs')">Daftar Unit</button><button class="tab" id="tabHistory" onclick="showTab('history')">History Perbaikan</button><button class="tab" id="tabUnits" onclick="showTab('units')">Kelola Unit</button></div>
+ <section id="backlogsView" class="panel"><div id="unitListView"><div class="panelhead"><div><h3>Daftar Unit</h3><div class="muted">Pilih unit untuk melihat backlog.</div></div><span class="muted" id="unitCountLabel"></span></div><div class="units" id="unitCards"></div></div>
+  <div id="unitDetailView" hidden><div class="detail-toolbar"><button class="btn2 small no-print" onclick="backToUnits()">← Kembali ke Daftar Unit</button><div><div class="detail-title" id="selectedUnitTitle">Backlog Unit</div><div class="detail-subtitle" id="selectedUnitSubtitle"></div></div></div><div class="panelhead"><h3>Daftar Backlog</h3><span class="muted" id="resultCount"></span></div>
+   <div class="filters no-print"><input id="search" placeholder="Cari kode / temuan..." oninput="render()"><select id="priorityFilter" onchange="render()"><option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option></select><select id="statusFilter" onchange="render()"><option value="">Semua Status</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div id="unitBacklogs"></div>
   </div>
  </section>
-
- <section id="historyView" class="panel" hidden>
-  <div class="panelhead"><h3>History Perbaikan</h3><button class="btn2 small no-print" onclick="exportHistory()">Export History CSV</button></div>
-  <div class="tablewrap">
-   <table>
-    <thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th></tr></thead>
-    <tbody id="historyRows"></tbody>
-   </table>
-  </div>
- </section>
-
- <section id="unitsView" class="panel" hidden>
-  <div class="panelhead"><h3>Master Unit</h3><button class="small no-print admin-only" onclick="addUnit()">+ Tambah Unit</button></div>
-  <div class="tablewrap">
-   <table>
-    <thead><tr><th>Kode Unit</th><th>Nama Unit</th><th>Model</th><th>Status</th><th>Aksi</th></tr></thead>
-    <tbody id="unitRows"></tbody>
-   </table>
-  </div>
- </section>
-
- <div class="notice">MODE ONLINE: data backlog, unit, dan riwayat tersimpan di database pusat Supabase dan dapat diakses oleh pengguna yang sudah login.</div>
- <footer>PLANT MAINTENANCE · SITE SMBR · SUPABASE VERSION 2.2</footer>
+ <section id="historyView" class="panel" hidden><div class="panelhead"><h3>History Perbaikan</h3><button class="btn2 small no-print" onclick="exportHistory()">Export History CSV</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+ <section id="unitsView" class="panel" hidden><div class="panelhead"><h3>Master Unit</h3><button class="small no-print admin-only" onclick="addUnit()">+ Tambah Unit</button></div><div class="tablewrap"><table><thead><tr><th>Kode Unit</th><th>Nama Unit</th><th>Model</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="unitRows"></tbody></table></div></section>
+ <div class="notice">MODE ONLINE: data backlog, unit, dan riwayat tersimpan di database pusat Supabase dan dapat diakses oleh pengguna yang sudah login.</div><footer>PLANT MAINTENANCE · SITE SMBR · SUPABASE VERSION 2.2</footer>
 </main>
-
-<div class="modal" id="modal">
- <div class="dialog">
-  <h3 id="modalTitle">Input Backlog</h3>
-  <div id="modalBody"></div>
-  <div class="modalfoot">
-   <button class="btn2" onclick="closeModal()">Batal</button>
-   <button id="saveButton" onclick="saveModal()">Simpan</button>
-  </div>
- </div>
-</div>
-
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">Input Backlog</h3><div id="modalBody"></div><div class="modalfoot"><button class="btn2" onclick="closeModal()">Batal</button><button id="saveButton" onclick="saveModal()">Simpan</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://gpcjoqdhdmlbfuaekbuy.supabase.co';
 const SUPABASE_KEY='sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let data={units:[],backlogs:[],history:[]},
- currentUser=null,userRole='user',mode='new',editingId=null,busy=false,
- selectedUnitId=null;
-
+let data={units:[],backlogs:[],history:[]},currentUser=null,userRole='user',mode='new',editingId=null,busy=false,selectedUnitId=null;
 const $=id=>document.getElementById(id);
-
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
-function dateFmt(d){
- if(!d)return '-';
- return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{
-  day:'2-digit',month:'short',year:'numeric'
- });
-}
-function statusLabel(s){
- return ({
-  open:'Open',in_progress:'In Progress',
-  waiting_parts:'Waiting Parts',
-  completed:'Completed',cancelled:'Cancelled'
- })[s]||s||'-';
-}
-function notify(message){alert(message)}
-function setBusy(v){
- busy=v;
- document.body.classList.toggle('loading',v);
- $('saveButton').disabled=v;
-}
-function isAdmin(){return userRole==='admin'}
-
-function applyPermissions(){
- document.querySelectorAll('.admin-only').forEach(el=>
-  el.classList.toggle('hidden',!isAdmin())
- );
- $('restoreButton').classList.toggle('hidden',!isAdmin());
-}
-
-async function loginGoogle(){
- $('loginMessage').textContent='Mengalihkan ke Google...';
- const {error}=await db.auth.signInWithOAuth({
-  provider:'google',
-  options:{redirectTo:location.origin+location.pathname}
- });
- if(error)$('loginMessage').textContent='Gagal login: '+error.message;
-}
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
-
-async function initialize(){
- $('today').textContent=new Date().toLocaleDateString('id-ID',{
-  weekday:'long',day:'numeric',month:'long',year:'numeric'
- });
- const {data:{session},error}=await db.auth.getSession();
- if(error){
-  $('loginMessage').textContent=error.message;
-  return;
- }
- if(session)await acceptSession(session);
-
- db.auth.onAuthStateChange(async(_event,session)=>{
-  if(session)await acceptSession(session);
-  else{
-   $('loginScreen').classList.remove('hidden');
-   currentUser=null;
-  }
- });
-}
-
-async function acceptSession(session){
- currentUser=session.user;
- const {data:profile,error}=await db.from('profiles')
-  .select('role,full_name').eq('id',currentUser.id).maybeSingle();
-
- if(error){
-  $('loginMessage').textContent='Gagal membaca profil: '+error.message;
-  $('loginScreen').classList.remove('hidden');
-  return;
- }
-
- userRole=profile?.role==='admin'?'admin':'user';
- $('userInfo').textContent=
-  (profile?.full_name||currentUser.user_metadata?.full_name||currentUser.email||'Pengguna')+
-  ' · '+(isAdmin()?'Admin':'User');
-
- $('loginScreen').classList.add('hidden');
- applyPermissions();
- await refreshAll();
-}
-
-async function refreshAll(){
- try{
-  const [u,b,h]=await Promise.all([
-   db.from('pm_units').select('*').order('code'),
-   db.from('pm_backlogs').select('*').order('reported_on',{ascending:false}),
-   db.from('pm_history').select('*').order('completed_on',{ascending:false})
-  ]);
-
-  if(u.error)throw u.error;
-  if(b.error)throw b.error;
-  if(h.error)throw h.error;
-
-  data.units=(u.data||[]).map(x=>({
-   id:x.id,code:x.code,name:x.name,model:x.model,active:x.active
-  }));
-
-  data.backlogs=(b.data||[]).map(x=>({
-   id:x.id,code:x.code,unitId:x.unit_id,title:x.title,
-   desc:x.description,priority:x.priority,status:x.status,
-   reported:x.reported_on,assignee:x.assignee,completed:x.updated_at
-  }));
-
-  data.history=(h.data||[]).map(x=>({
-   id:x.id,backlogId:x.backlog_id,code:x.code,
-   unitCode:x.unit_code,title:x.title,repair:x.repair,
-   k3:x.k3,lotto:x.lotto,completed:x.completed_on
-  }));
-
-  if(selectedUnitId&&!data.units.some(u=>u.id===selectedUnitId&&u.active)){
-   selectedUnitId=null;
-  }
-  render();
- }catch(e){
-  console.error(e);
-  notify('Gagal mengambil data Supabase: '+(e.message||e));
- }
-}
-
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dateFmt(d){if(!d)return '-';return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}
+function statusLabel(s){return ({open:'Open',in_progress:'In Progress',waiting_parts:'Waiting Parts',completed:'Completed',cancelled:'Cancelled'})[s]||s||'-';}
+function notify(message){alert(message)}function setBusy(v){busy=v;document.body.classList.toggle('loading',v);$('saveButton').disabled=v;}function isAdmin(){return userRole==='admin'}
+function applyPermissions(){document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin()));$('restoreButton').classList.toggle('hidden',!isAdmin());}
+async function loginGoogle(){$('loginMessage').textContent='Mengalihkan ke Google...';const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('loginMessage').textContent='Gagal login: '+error.message;}
+async function logout(){await db.auth.signOut();location.reload();}
+async function initialize(){$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const {data:{session},error}=await db.auth.getSession();if(error){$('loginMessage').textContent=error.message;return;}if(session)await acceptSession(session);db.auth.onAuthStateChange(async(_event,session)=>{if(session)await acceptSession(session);else{$('loginScreen').classList.remove('hidden');currentUser=null;}});}
+async function acceptSession(session){currentUser=session.user;const {data:profile,error}=await db.from('profiles').select('role,full_name').eq('id',currentUser.id).maybeSingle();if(error){$('loginMessage').textContent='Gagal membaca profil: '+error.message;$('loginScreen').classList.remove('hidden');return;}userRole=profile?.role==='admin'?'admin':'user';$('userInfo').textContent=(profile?.full_name||currentUser.user_metadata?.full_name||currentUser.email||'Pengguna')+' · '+(isAdmin()?'Admin':'User');$('loginScreen').classList.add('hidden');applyPermissions();await refreshAll();}
+async function refreshAll(){try{const [u,b,h]=await Promise.all([db.from('pm_units').select('*').order('code'),db.from('pm_backlogs').select('*').order('reported_on',{ascending:false}),db.from('pm_history').select('*').order('completed_on',{ascending:false})]);if(u.error)throw u.error;if(b.error)throw b.error;if(h.error)throw h.error;data.units=(u.data||[]).map(x=>({id:x.id,code:x.code,name:x.name,model:x.model,active:x.active}));data.backlogs=(b.data||[]).map(x=>({id:x.id,code:x.code,unitId:x.unit_id,title:x.title,desc:x.description,priority:x.priority,status:x.status,reported:x.reported_on,assignee:x.assignee,completed:x.updated_at}));data.history=(h.data||[]).map(x=>({id:x.id,backlogId:x.backlog_id,code:x.code,unitCode:x.unit_code,title:x.title,repair:x.repair,k3:x.k3,lotto:x.lotto,completed:x.completed_on}));if(selectedUnitId&&!data.units.some(u=>u.id===selectedUnitId&&u.active))selectedUnitId=null;render();}catch(e){console.error(e);notify('Gagal mengambil data Supabase: '+(e.message||e));}}
 function render(){
- const active=data.backlogs.filter(b=>
-  !['completed','cancelled'].includes(b.status)
- );
- const month=new Date().toISOString().slice(0,7);
-
- // Total Unit RFU = unit dengan active true.
- $('sUnits').textContent=data.units.filter(u=>u.active===true).length;
- $('sBacklogs').textContent=active.length;
- $('sP1').textContent=active.filter(b=>b.priority==='P1').length;
- $('sDone').textContent=data.history.filter(h=>
-  (h.completed||'').slice(0,7)===month
- ).length;
-
- const listView=$('unitListView');
- const detailView=$('unitDetailView');
-
- if(!selectedUnitId){
-  listView.hidden=false;
-  detailView.hidden=true;
-
-  const units=data.units.filter(u=>u.active===true);
-  $('unitCountLabel').textContent=units.length+' unit RFU';
-
-  $('unitCards').innerHTML=units.map(u=>{
-   const count=active.filter(b=>b.unitId===u.id).length;
-   const total=data.backlogs.filter(b=>b.unitId===u.id).length;
-
-   return `<button class="unit-choice" onclick="openUnit('${u.id}')">
-    <div class="unit-choice-top">
-     <span class="unit-choice-code">${esc(u.code)}</span>
-     <span class="unit-icon">⚙️</span>
-    </div>
-    <div class="unit-choice-name">${esc(u.name||u.model||'Unit maintenance')}</div>
-    <div class="unit-choice-count">${count} backlog aktif</div>
-    <div class="unit-choice-hint">${total} total temuan · Klik untuk melihat backlog →</div>
-   </button>`;
-  }).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada unit RFU.</div>';
-
- }else{
-  listView.hidden=true;
-  detailView.hidden=false;
-
-  const unit=data.units.find(u=>u.id===selectedUnitId);
-  if(!unit){
-   selectedUnitId=null;
-   render();
-   return;
-  }
-
-  $('selectedUnitTitle').textContent=unit.code;
-  $('selectedUnitSubtitle').textContent=(unit.name||'')+
-   (unit.model?' · '+unit.model:'');
-
-  const q=($('search').value||'').toLowerCase();
-  const pf=$('priorityFilter').value||'';
-  const sf=$('statusFilter').value||'';
-
-  const items=data.backlogs.filter(b=>
-   b.unitId===selectedUnitId&&
-   (!q||[b.code,b.title,b.desc].join(' ').toLowerCase().includes(q))&&
-   (!pf||b.priority===pf)&&
-   (!sf||b.status===sf)
-  );
-
-  $('resultCount').textContent=items.length+' backlog ditampilkan';
-
-  $('unitBacklogs').innerHTML=items.map(b=>{
-   const priorityClass=String(b.priority||'').toLowerCase();
-   const statusClass=b.status==='completed'?'done':'';
-
-   return `<article class="backlog">
-    <div class="btop">
-     <div>
-      <div class="bcode">${esc(b.code)}</div>
-      <div class="btitle">${esc(b.title)}</div>
-     </div>
-     <span class="pill ${priorityClass}">${esc(b.priority)}</span>
-    </div>
-    <div class="meta">${esc(b.desc||'Tidak ada deskripsi')}</div>
-    <div class="pills">
-     <span class="pill ${statusClass}">${esc(statusLabel(b.status))}</span>
-     <span class="pill">${dateFmt(b.reported)}</span>
-    </div>
-    <div class="meta">PIC: ${esc(b.assignee||'-')}</div>
-    <div class="cardactions no-print">
-     <button class="btn2 small" onclick="editBacklog('${b.id}')">Edit</button>
-     ${!['completed','cancelled'].includes(b.status)?`<button class="btn2 small" onclick="completeBacklog('${b.id}')">Selesaikan</button>`:''}
-     ${isAdmin()?`<button class="danger small" onclick="deleteBacklog('${b.id}')">Hapus</button>`:''}
-    </div>
-   </article>`;
-  }).join('')||'<div class="empty">Tidak ada backlog sesuai filter.</div>';
- }
-
- $('historyRows').innerHTML=data.history.map(h=>`
-  <tr>
-   <td>${dateFmt(h.completed)}</td>
-   <td>${esc(h.code)}</td>
-   <td>${esc(h.unitCode)}</td>
-   <td>${esc(h.title)}</td>
-   <td>${esc(h.repair)}</td>
-   <td>${h.k3?'Ya':'-'}</td>
-   <td>${h.lotto?'Ya':'-'}</td>
-  </tr>
- `).join('')||'<tr><td colspan="7" class="empty">Belum ada riwayat perbaikan.</td></tr>';
-
- $('unitRows').innerHTML=data.units.map(u=>`
-  <tr>
-   <td><b>${esc(u.code)}</b></td>
-   <td>${esc(u.name)}</td>
-   <td>${esc(u.model||'-')}</td>
-   <td>${u.active?'RFU':'Non-RFU'}</td>
-   <td>${isAdmin()?`
-    <button class="btn2 small" onclick="editUnit('${u.id}')">Edit</button>
-    <button class="danger small" onclick="removeUnit('${u.id}')">Hapus</button>
-   `:'-'}</td>
-  </tr>
- `).join('');
+ const active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status)),month=new Date().toISOString().slice(0,7);
+ $('sUnits').textContent=data.units.filter(u=>u.active===true).length;$('sBacklogs').textContent=active.length;$('sP1').textContent=active.filter(b=>b.priority==='P1').length;$('sDone').textContent=data.history.filter(h=>(h.completed||'').slice(0,7)===month).length;
+ const listView=$('unitListView'),detailView=$('unitDetailView');
+ if(!selectedUnitId){listView.hidden=false;detailView.hidden=true;const units=data.units.filter(u=>u.active===true);$('unitCountLabel').textContent=units.length+' unit RFU';$('unitCards').innerHTML=units.map(u=>{const count=active.filter(b=>b.unitId===u.id).length,total=data.backlogs.filter(b=>b.unitId===u.id).length;return `<button class="unit-choice" onclick="openUnit('${u.id}')"><div class="unit-choice-top"><span class="unit-choice-code">${esc(u.code)}</span><span class="unit-icon">⚙️</span></div><div class="unit-choice-name">${esc(u.name||u.model||'Unit maintenance')}</div><div class="unit-choice-count">${count} backlog aktif</div><div class="unit-choice-hint">${total} total temuan · Klik untuk melihat backlog →</div></button>`;}).join('')||'<div class="empty" style="grid-column:1/-1">Belum ada unit RFU.</div>';}
+ else{listView.hidden=true;detailView.hidden=false;const unit=data.units.find(u=>u.id===selectedUnitId);if(!unit){selectedUnitId=null;render();return;}$('selectedUnitTitle').textContent=unit.code;$('selectedUnitSubtitle').textContent=(unit.name||'')+(unit.model?' · '+unit.model:'');const q=($('search').value||'').toLowerCase(),pf=$('priorityFilter').value||'',sf=$('statusFilter').value||'';const items=data.backlogs.filter(b=>b.unitId===selectedUnitId&&(!q||[b.code,b.title,b.desc].join(' ').toLowerCase().includes(q))&&(!pf||b.priority===pf)&&(!sf||b.status===sf));$('resultCount').textContent=items.length+' backlog ditampilkan';$('unitBacklogs').innerHTML=items.map(b=>{const priorityClass=String(b.priority||'').toLowerCase(),statusClass=b.status==='completed'?'done':'';return `<article class="backlog"><div class="btop"><div><div class="bcode">${esc(b.code)}</div><div class="btitle">${esc(b.title)}</div></div><span class="pill ${priorityClass}">${esc(b.priority)}</span></div><div class="meta">${esc(b.desc||'Tidak ada deskripsi')}</div><div class="pills"><span class="pill ${statusClass}">${esc(statusLabel(b.status))}</span><span class="pill">${dateFmt(b.reported)}</span></div><div class="meta">PIC: ${esc(b.assignee||'-')}</div><div class="cardactions no-print"><button class="btn2 small" onclick="editBacklog('${b.id}')">Edit</button>${!['completed','cancelled'].includes(b.status)?`<button class="btn2 small" onclick="completeBacklog('${b.id}')">Selesaikan</button>`:''}${isAdmin()?`<button class="danger small" onclick="deleteBacklog('${b.id}')">Hapus</button>`:''}</div></article>`;}).join('')||'<div class="empty">Tidak ada backlog sesuai filter.</div>';}
+ $('historyRows').innerHTML=data.history.map(h=>`<tr><td>${dateFmt(h.completed)}</td><td>${esc(h.code)}</td><td>${esc(h.unitCode)}</td><td>${esc(h.title)}</td><td>${esc(h.repair)}</td><td>${h.k3?'Ya':'-'}</td><td>${h.lotto?'Ya':'-'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada riwayat perbaikan.</td></tr>';
+ $('unitRows').innerHTML=data.units.map(u=>`<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td><td>${esc(u.model||'-')}</td><td>${u.active?'RFU':'Non-RFU'}</td><td>${isAdmin()?`<button class="btn2 small" onclick="editUnit('${u.id}')">Edit</button> <button class="danger small" onclick="removeUnit('${u.id}')">Hapus</button>`:'-'}</td></tr>`).join('');
 }
-
-function openUnit(id){
- selectedUnitId=id;
- $('search').value='';
- $('priorityFilter').value='';
- $('statusFilter').value='';
- render();
-}
-
-function backToUnits(){
- selectedUnitId=null;
- render();
-}
-
-function showTab(t){
- if(t!=='backlogs')selectedUnitId=null;
-
- ['backlogs','history','units'].forEach(x=>{
-  $(x+'View').hidden=x!==t;
-  $('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t);
- });
-
- if(t==='backlogs')render();
-}
-
-function openModal(title,body){
- $('modalTitle').textContent=title;
- $('modalBody').innerHTML=body;
- $('modal').classList.add('show');
-}
-
-function closeModal(){
- $('modal').classList.remove('show');
- $('saveButton').onclick=saveModal;
-}
-
-function unitOptions(id){
- return data.units.filter(u=>u.active).map(u=>`
-  <option value="${u.id}" ${u.id===id?'selected':''}>
-   ${esc(u.code)} — ${esc(u.name)}
-  </option>
- `).join('');
-}
-
-function openBacklog(){
- mode='new';
- editingId=null;
-
- if(!data.units.some(u=>u.active))
-  return notify('Belum ada unit RFU. Hubungi Admin.');
-
- const defaultUnit=data.units.find(u=>u.id===selectedUnitId&&u.active)
-  ||data.units.find(u=>u.active);
-
- openModal('Input Temuan Backlog',`
-  <div class="formgrid">
-   <div class="field">
-    <label>Unit</label>
-    <select id="fUnit">${unitOptions(defaultUnit.id)}</select>
-   </div>
-   <div class="field">
-    <label>Kode Backlog</label>
-    <input id="fCode" placeholder="Otomatis jika kosong">
-   </div>
-   <div class="field full">
-    <label>Judul Temuan</label>
-    <input id="fTitle" required placeholder="Contoh: Kebocoran hose hidrolik">
-   </div>
-   <div class="field full">
-    <label>Deskripsi</label>
-    <textarea id="fDesc" rows="3"></textarea>
-   </div>
-   <div class="field">
-    <label>Prioritas</label>
-    <select id="fPriority">
-     <option>P1</option><option selected>P2</option><option>P3</option>
-    </select>
-   </div>
-   <div class="field">
-    <label>Status</label>
-    <select id="fStatus">
-     <option value="open">Open</option>
-     <option value="in_progress">In Progress</option>
-     <option value="waiting_parts">Waiting Parts</option>
-    </select>
-   </div>
-   <div class="field">
-    <label>Tanggal Temuan</label>
-    <input id="fDate" type="date" value="${new Date().toISOString().slice(0,10)}">
-   </div>
-   <div class="field">
-    <label>PIC / Mekanik</label>
-    <input id="fPIC" placeholder="Nama tim / mekanik">
-   </div>
-  </div>
- `);
-}
-
-function editBacklog(id){
- const b=data.backlogs.find(x=>x.id===id);
- if(!b)return;
-
- mode='edit';
- editingId=id;
-
- openModal('Edit Backlog',`
-  <div class="formgrid">
-   <div class="field">
-    <label>Unit</label>
-    <select id="fUnit">${unitOptions(b.unitId)}</select>
-   </div>
-   <div class="field">
-    <label>Kode Backlog</label>
-    <input id="fCode" value="${esc(b.code)}">
-   </div>
-   <div class="field full">
-    <label>Judul Temuan</label>
-    <input id="fTitle" value="${esc(b.title)}">
-   </div>
-   <div class="field full">
-    <label>Deskripsi</label>
-    <textarea id="fDesc" rows="3">${esc(b.desc)}</textarea>
-   </div>
-   <div class="field">
-    <label>Prioritas</label>
-    <select id="fPriority">
-     ${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`).join('')}
-    </select>
-   </div>
-   <div class="field">
-    <label>Status</label>
-    <select id="fStatus">
-     ${['open','in_progress','waiting_parts','completed','cancelled'].map(x=>
-      `<option value="${x}" ${b.status===x?'selected':''}>${statusLabel(x)}</option>`
-     ).join('')}
-    </select>
-   </div>
-   <div class="field">
-    <label>Tanggal Temuan</label>
-    <input id="fDate" type="date" value="${b.reported||''}">
-   </div>
-   <div class="field">
-    <label>PIC / Mekanik</label>
-    <input id="fPIC" value="${esc(b.assignee)}">
-   </div>
-  </div>
- `);
-}
-
-async function saveModal(){
- if(busy)return;
-
- const unitId=$('fUnit')?.value;
- const title=$('fTitle')?.value.trim();
-
- if(!unitId||!title)
-  return notify('Unit dan judul temuan wajib diisi.');
-
- const code=$('fCode').value.trim()||('BL-'+Date.now().toString().slice(-8));
-
- if(data.backlogs.some(b=>
-  b.code.toLowerCase()===code.toLowerCase()&&b.id!==editingId
- ))return notify('Kode backlog sudah digunakan.');
-
- const payload={
-  code,unit_id:unitId,title,
-  description:$('fDesc').value,
-  priority:$('fPriority').value,
-  status:$('fStatus').value,
-  reported_on:$('fDate').value||new Date().toISOString().slice(0,10),
-  assignee:$('fPIC').value,
-  updated_at:new Date().toISOString()
- };
-
- setBusy(true);
- try{
-  const result=mode==='edit'
-   ?await db.from('pm_backlogs').update(payload).eq('id',editingId)
-   :await db.from('pm_backlogs').insert(payload);
-
-  if(result.error)throw result.error;
-
-  closeModal();
-  await refreshAll();
- }catch(e){
-  notify('Gagal menyimpan backlog: '+e.message);
- }finally{
-  setBusy(false);
- }
-}
-
-async function completeBacklog(id){
- const b=data.backlogs.find(x=>x.id===id);
- if(!b)return;
-
- mode='complete';
- editingId=id;
-
- openModal('Konfirmasi Perbaikan Selesai',`
-  <div class="formgrid">
-   <div class="field full">
-    <label>Temuan</label>
-    <input value="${esc(b.title)}" disabled>
-   </div>
-   <div class="field full">
-    <label>Tindakan perbaikan</label>
-    <textarea id="repairText" rows="3" placeholder="Tuliskan tindakan yang dilakukan"></textarea>
-   </div>
-   <div class="field">
-    <label><span><input id="k3Check" type="checkbox" style="width:auto"> Verifikasi K3</span></label>
-   </div>
-   <div class="field">
-    <label><span><input id="lottoCheck" type="checkbox" style="width:auto"> Verifikasi LOTTO</span></label>
-   </div>
-  </div>
- `);
-
- $('saveButton').onclick=saveCompletion;
-}
-
-async function saveCompletion(){
- if(busy)return;
-
- const b=data.backlogs.find(x=>x.id===editingId);
- if(!b)return;
-
- const repair=$('repairText').value.trim();
- if(!repair)return notify('Isi tindakan perbaikan terlebih dahulu.');
-
- const u=data.units.find(x=>x.id===b.unitId);
- if(!u)return notify('Data unit tidak ditemukan.');
-
- setBusy(true);
- try{
-  const update=await db.from('pm_backlogs')
-   .update({status:'completed',updated_at:new Date().toISOString()})
-   .eq('id',b.id);
-
-  if(update.error)throw update.error;
-
-  const hist=await db.from('pm_history').insert({
-   backlog_id:b.id,code:b.code,unit_code:u.code,
-   title:b.title,repair,
-   k3:$('k3Check').checked,
-   lotto:$('lottoCheck').checked,
-   completed_on:new Date().toISOString().slice(0,10)
-  });
-
-  if(hist.error){
-   await db.from('pm_backlogs')
-    .update({status:b.status,updated_at:new Date().toISOString()})
-    .eq('id',b.id);
-   throw hist.error;
-  }
-
-  closeModal();
-  await refreshAll();
- }catch(e){
-  notify('Gagal menyelesaikan backlog: '+e.message);
- }finally{
-  setBusy(false);
-  $('saveButton').onclick=saveModal;
- }
-}
-
-async function deleteBacklog(id){
- if(!isAdmin())return notify('Hanya Admin yang dapat menghapus backlog.');
- if(!confirm('Hapus backlog ini secara permanen?'))return;
-
- const {error}=await db.from('pm_backlogs').delete().eq('id',id);
- if(error)return notify('Gagal menghapus: '+error.message);
-
- await refreshAll();
-}
-
-function addUnit(){
- if(!isAdmin())return;
-
- mode='unitNew';
- editingId=null;
- $('saveButton').onclick=saveUnit;
-
- openModal('Tambah Unit',`
-  <div class="formgrid">
-   <div class="field">
-    <label>Kode Unit</label>
-    <input id="uCode" placeholder="Contoh: SM 19">
-   </div>
-   <div class="field">
-    <label>Nama Unit</label>
-    <input id="uName" placeholder="Nama unit">
-   </div>
-   <div class="field full">
-    <label>Model</label>
-    <input id="uModel" placeholder="Tipe / model alat">
-   </div>
-  </div>
- `);
-}
-
-function editUnit(id){
- if(!isAdmin())return;
-
- const u=data.units.find(x=>x.id===id);
- if(!u)return;
-
- mode='unitEdit';
- editingId=id;
-
- openModal('Edit Unit',`
-  <div class="formgrid">
-   <div class="field">
-    <label>Kode Unit</label>
-    <input id="uCode" value="${esc(u.code)}">
-   </div>
-   <div class="field">
-    <label>Nama Unit</label>
-    <input id="uName" value="${esc(u.name)}">
-   </div>
-   <div class="field full">
-    <label>Model</label>
-    <input id="uModel" value="${esc(u.model)}">
-   </div>
-  </div>
- `);
-
- $('saveButton').onclick=saveUnit;
-}
-
-async function saveUnit(){
- const code=$('uCode').value.trim();
- const name=$('uName').value.trim();
- const model=$('uModel').value.trim();
-
- if(!code||!name)return notify('Kode dan nama unit wajib diisi.');
-
- if(data.units.some(u=>
-  u.code.toLowerCase()===code.toLowerCase()&&u.id!==editingId
- ))return notify('Kode unit sudah digunakan.');
-
- setBusy(true);
- try{
-  const result=mode==='unitNew'
-   ?await db.from('pm_units').insert({code,name,model,active:true})
-   :await db.from('pm_units').update({
-     code,name,model,updated_at:new Date().toISOString()
-    }).eq('id',editingId);
-
-  if(result.error)throw result.error;
-
-  closeModal();
-  await refreshAll();
- }catch(e){
-  notify('Gagal menyimpan unit: '+e.message);
- }finally{
-  setBusy(false);
-  $('saveButton').onclick=saveModal;
- }
-}
-
-async function removeUnit(id){
- if(!isAdmin())return;
-
- const u=data.units.find(x=>x.id===id);
- if(!u)return;
-
- if(data.backlogs.some(b=>b.unitId===id))
-  return notify('Unit masih memiliki backlog. Pindahkan atau hapus backlog terkait terlebih dahulu.');
-
- if(!confirm('Hapus unit '+u.code+'?'))return;
-
- const {error}=await db.from('pm_units').delete().eq('id',id);
- if(error)return notify('Gagal menghapus unit: '+error.message);
-
- await refreshAll();
-}
-
-function downloadCSV(rows,name){
- const csv='\ufeff'+rows.map(r=>
-  r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')
- ).join('\r\n');
-
- const a=document.createElement('a');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- a.href=url;
- a.download=name;
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-function exportCSV(){
- const rows=[
-  ['Kode Backlog','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],
-  ...data.backlogs.map(b=>[
-   b.code,data.units.find(u=>u.id===b.unitId)?.code||'',
-   b.title,b.desc,b.priority,statusLabel(b.status),b.reported,b.assignee
-  ])
- ];
- downloadCSV(rows,'laporan_backlog_smbr.csv');
-}
-
-function exportHistory(){
- const rows=[
-  ['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],
-  ...data.history.map(h=>[
-   h.completed,h.code,h.unitCode,h.title,h.repair,
-   h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'
-  ])
- ];
- downloadCSV(rows,'history_perbaikan_smbr.csv');
-}
-
-// CETAK SEMUA BACKLOG, DIKELOMPOKKAN BERDASARKAN UNIT.
-function printReport(){
+function openUnit(id){selectedUnitId=id;$('search').value='';$('priorityFilter').value='';$('statusFilter').value='';render();}function backToUnits(){selectedUnitId=null;render();}
+function showTab(t){if(t!=='backlogs')selectedUnitId=null;['backlogs','history','units'].forEach(x=>{$(x+'View').hidden=x!==t;$('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t);});if(t==='backlogs')render();}
+function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show');}
+function closeModal(){$('modal').classList.remove('show');$('saveButton').onclick=saveModal;}
+function unitOptions(id){return data.units.filter(u=>u.active).map(u=>`<option value="${u.id}" ${u.id===id?'selected':''}>${esc(u.code)} — ${esc(u.name)}</option>`).join('');}
+function openBacklog(){mode='new';editingId=null;if(!data.units.some(u=>u.active))return notify('Belum ada unit RFU. Hubungi Admin.');const defaultUnit=data.units.find(u=>u.id===selectedUnitId&&u.active)||data.units.find(u=>u.active);openModal('Input Temuan Backlog',`<div class="formgrid"><div class="field"><label>Unit</label><select id="fUnit">${unitOptions(defaultUnit.id)}</select></div><div class="field"><label>Kode Backlog</label><input id="fCode" placeholder="Otomatis jika kosong"></div><div class="field full"><label>Judul Temuan</label><input id="fTitle" required placeholder="Contoh: Kebocoran hose hidrolik"></div><div class="field full"><label>Deskripsi</label><textarea id="fDesc" rows="3"></textarea></div><div class="field"><label>Prioritas</label><select id="fPriority"><option>P1</option><option selected>P2</option><option>P3</option></select></div><div class="field"><label>Status</label><select id="fStatus"><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option></select></div><div class="field"><label>Tanggal Temuan</label><input id="fDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>PIC / Mekanik</label><input id="fPIC" placeholder="Nama tim / mekanik"></div></div>`);}
+function editBacklog(id){const b=data.backlogs.find(x=>x.id===id);if(!b)return;mode='edit';editingId=id;openModal('Edit Backlog',`<div class="formgrid"><div class="field"><label>Unit</label><select id="fUnit">${unitOptions(b.unitId)}</select></div><div class="field"><label>Kode Backlog</label><input id="fCode" value="${esc(b.code)}"></div><div class="field full"><label>Judul Temuan</label><input id="fTitle" value="${esc(b.title)}"></div><div class="field full"><label>Deskripsi</label><textarea id="fDesc" rows="3">${esc(b.desc)}</textarea></div><div class="field"><label>Prioritas</label><select id="fPriority">${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Status</label><select id="fStatus">${['open','in_progress','waiting_parts','completed','cancelled'].map(x=>`<option value="${x}" ${b.status===x?'selected':''}>${statusLabel(x)}</option>`).join('')}</select></div><div class="field"><label>Tanggal Temuan</label><input id="fDate" type="date" value="${b.reported||''}"></div><div class="field"><label>PIC / Mekanik</label><input id="fPIC" value="${esc(b.assignee)}"></div></div>`);}
+async function saveModal(){if(busy)return;const unitId=$('fUnit')?.value,title=$('fTitle')?.value.trim();if(!unitId||!title)return notify('Unit dan judul temuan wajib diisi.');const code=$('fCode').value.trim()||('BL-'+Date.now().toString().slice(-8));if(data.backlogs.some(b=>b.code.toLowerCase()===code.toLowerCase()&&b.id!==editingId))return notify('Kode backlog sudah digunakan.');const payload={code,unit_id:unitId,title,description:$('fDesc').value,priority:$('fPriority').value,status:$('fStatus').value,reported_on:$('fDate').value||new Date().toISOString().slice(0,10),assignee:$('fPIC').value,updated_at:new Date().toISOString()};setBusy(true);try{const result=mode==='edit'?await db.from('pm_backlogs').update(payload).eq('id',editingId):await db.from('pm_backlogs').insert(payload);if(result.error)throw result.error;closeModal();await refreshAll();}catch(e){notify('Gagal menyimpan backlog: '+e.message);}finally{setBusy(false);}}
+async function completeBacklog(id){const b=data.backlogs.find(x=>x.id===id);if(!b)return;mode='complete';editingId=id;openModal('Konfirmasi Perbaikan Selesai',`<div class="formgrid"><div class="field full"><label>Temuan</label><input value="${esc(b.title)}" disabled></div><div class="field full"><label>Tindakan perbaikan</label><textarea id="repairText" rows="3" placeholder="Tuliskan tindakan yang dilakukan"></textarea></div><div class="field"><label><span><input id="k3Check" type="checkbox" style="width:auto"> Verifikasi K3</span></label></div><div class="field"><label><span><input id="lottoCheck" type="checkbox" style="width:auto"> Verifikasi LOTTO</span></label></div></div>`);$('saveButton').onclick=saveCompletion;}
+async function saveCompletion(){if(busy)return;const b=data.backlogs.find(x=>x.id===editingId);if(!b)return;const repair=$('repairText').value.trim();if(!repair)return notify('Isi tindakan perbaikan terlebih dahulu.');const u=data.units.find(x=>x.id===b.unitId);if(!u)return notify('Data unit tidak ditemukan.');setBusy(true);try{const update=await db.from('pm_backlogs').update({status:'completed',updated_at:new Date().toISOString()}).eq('id',b.id);if(update.error)throw update.error;const hist=await db.from('pm_history').insert({backlog_id:b.id,code:b.code,unit_code:u.code,title:b.title,repair,k3:$('k3Check').checked,lotto:$('lottoCheck').checked,completed_on:new Date().toISOString().slice(0,10)});if(hist.error){await db.from('pm_backlogs').update({status:b.status,updated_at:new Date().toISOString()}).eq('id',b.id);throw hist.error;}closeModal();await refreshAll();}catch(e){notify('Gagal menyelesaikan backlog: '+e.message);}finally{setBusy(false);$('saveButton').onclick=saveModal;}}
+async function deleteBacklog(id){if(!isAdmin())return notify('Hanya Admin yang dapat menghapus backlog.');if(!confirm('Hapus backlog ini secara permanen?'))return;const {error}=await db.from('pm_backlogs').delete().eq('id',id);if(error)return notify('Gagal menghapus: '+error.message);await refreshAll();}
+function addUnit(){if(!isAdmin())return;mode='unitNew';editingId=null;$('saveButton').onclick=saveUnit;openModal('Tambah Unit',`<div class="formgrid"><div class="field"><label>Kode Unit</label><input id="uCode" placeholder="Contoh: SM 19"></div><div class="field"><label>Nama Unit</label><input id="uName" placeholder="Nama unit"></div><div class="field full"><label>Model</label><input id="uModel" placeholder="Tipe / model alat"></div></div>`);}
+function editUnit(id){if(!isAdmin())return;const u=data.units.find(x=>x.id===id);if(!u)return;mode='unitEdit';editingId=id;openModal('Edit Unit',`<div class="formgrid"><div class="field"><label>Kode Unit</label><input id="uCode" value="${esc(u.code)}"></div><div class="field"><label>Nama Unit</label><input id="uName" value="${esc(u.name)}"></div><div class="field full"><label>Model</label><input id="uModel" value="${esc(u.model)}"></div></div>`);$('saveButton').onclick=saveUnit;}
+async function saveUnit(){const code=$('uCode').value.trim(),name=$('uName').value.trim(),model=$('uModel').value.trim();if(!code||!name)return notify('Kode dan nama unit wajib diisi.');if(data.units.some(u=>u.code.toLowerCase()===code.toLowerCase()&&u.id!==editingId))return notify('Kode unit sudah digunakan.');setBusy(true);try{const result=mode==='unitNew'?await db.from('pm_units').insert({code,name,model,active:true}):await db.from('pm_units').update({code,name,model,updated_at:new Date().toISOString()}).eq('id',editingId);if(result.error)throw result.error;closeModal();await refreshAll();}catch(e){notify('Gagal menyimpan unit: '+e.message);}finally{setBusy(false);$('saveButton').onclick=saveModal;}}
+async function removeUnit(id){if(!isAdmin())return;const u=data.units.find(x=>x.id===id);if(!u)return;if(data.backlogs.some(b=>b.unitId===id))return notify('Unit masih memiliki backlog. Pindahkan atau hapus backlog terkait terlebih dahulu.');if(!confirm('Hapus unit '+u.code+'?'))return;const {error}=await db.from('pm_units').delete().eq('id',id);if(error)return notify('Gagal menghapus unit: '+error.message);await refreshAll();}
+function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportCSV(){const rows=[['Kode Backlog','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code||'',b.title,b.desc,b.priority,statusLabel(b.status),b.reported,b.assignee])];downloadCSV(rows,'laporan_backlog_smbr.csv');}
+function exportHistory(){const rows=[['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],...data.history.map(h=>[h.completed,h.code,h.unitCode,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])];downloadCSV(rows,'history_perbaikan_smbr.csv');}
+
+/* Cetak laporan semua unit dan backlog. Logo diulang pada setiap halaman cetak. */
+async function printReport(){
  const box=$('printBacklogs');
  const totalRFU=data.units.filter(u=>u.active===true).length;
-
- let html=`
-  <div class="print-header">
-   <h1>PLANT MAINTENANCE</h1>
-   <h2>SITE SMBR</h2>
-   <h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
-   <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
-   <p>Total Unit RFU: ${totalRFU} / ${data.units.length}</p>
-   <hr>
-  </div>
- `;
-
+ const logoURL=new URL('assets/logo_pt_psp.png',document.baseURI).href;
+ let html=`<div class="print-logo-repeat"><img id="printLogo" src="${logoURL}" alt="Logo PSP"></div>
+ <div class="print-header"><h1>PLANT MAINTENANCE</h1><h2>SITE SMBR</h2><h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
+ <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+ <p>Total Unit RFU: ${totalRFU} / ${data.units.length}</p><hr></div>`;
  data.units.forEach(unit=>{
-  const items=data.backlogs.filter(
-   b=>String(b.unitId)===String(unit.id)
-  );
-
-  html+=`
-   <section class="print-unit">
-    <h2>${esc(unit.code||unit.name)}</h2>
-    <p class="print-muted">
-     Nama Unit: ${esc(unit.name||'-')}<br>
-     Model: ${esc(unit.model||'-')}<br>
-     Status: ${unit.active===true?'RFU':'Non-RFU'}<br>
-     Total Backlog: ${items.length}
-    </p>
-  `;
-
-  if(items.length===0){
-   html+=`
-    <div class="print-item">
-     Tidak ada backlog pada unit ini.
-    </div>
-   `;
-  }else{
-   items.forEach((b,index)=>{
-    html+=`
-     <div class="print-item">
-      <strong>BACKLOG ${index+1}</strong>
-      <p><b>Kode:</b> ${esc(b.code||'-')}</p>
-      <p><b>Temuan:</b> ${esc(b.title||'-')}</p>
-      <p><b>Deskripsi:</b> ${esc(b.desc||'-')}</p>
-      <p><b>Prioritas:</b> ${esc(b.priority||'-')}</p>
-      <p><b>Status:</b> ${esc(statusLabel(b.status))}</p>
-      <p><b>Tanggal:</b> ${dateFmt(b.reported)}</p>
-      <p><b>PIC / Mekanik:</b> ${esc(b.assignee||'-')}</p>
-     </div>
-    `;
-   });
-  }
-
-  html+=`</section>`;
+  const items=data.backlogs.filter(b=>String(b.unitId)===String(unit.id));
+  html+=`<section class="print-unit"><h2>${esc(unit.code||unit.name)}</h2>
+  <p class="print-muted">Nama Unit: ${esc(unit.name||'-')}<br>Model: ${esc(unit.model||'-')}<br>
+  Status: ${unit.active===true?'RFU':'Non-RFU'}<br>Total Backlog: ${items.length}</p>`;
+  if(items.length===0)html+='<div class="print-item">Tidak ada backlog pada unit ini.</div>';
+  else items.forEach((b,index)=>{html+=`<div class="print-item"><strong>BACKLOG ${index+1}</strong>
+   <p><b>Kode:</b> ${esc(b.code||'-')}</p><p><b>Temuan:</b> ${esc(b.title||'-')}</p>
+   <p><b>Deskripsi:</b> ${esc(b.desc||'-')}</p><p><b>Prioritas:</b> ${esc(b.priority||'-')}</p>
+   <p><b>Status:</b> ${esc(statusLabel(b.status))}</p><p><b>Tanggal:</b> ${dateFmt(b.reported)}</p>
+   <p><b>PIC / Mekanik:</b> ${esc(b.assignee||'-')}</p></div>`;});
+  html+='</section>';
  });
-
  box.innerHTML=html;
  document.body.classList.add('printing');
-
- const cleanup=()=>{
-  document.body.classList.remove('printing');
-  box.innerHTML='';
-  window.removeEventListener('afterprint',cleanup);
- };
-
- window.addEventListener('afterprint',cleanup);
- window.print();
-}
-
-async function backupData(){
- const payload={
-  exported_at:new Date().toISOString(),
-  units:data.units,
-  backlogs:data.backlogs,
-  history:data.history
- };
-
- const a=document.createElement('a');
- const url=URL.createObjectURL(new Blob(
-  [JSON.stringify(payload,null,2)],{type:'application/json'}
- ));
- a.href=url;
- a.download='backup_plant_maintenance_smbr.json';
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-async function restoreData(e){
- if(!isAdmin()){
-  e.target.value='';
-  return notify('Hanya Admin yang dapat melakukan restore.');
- }
-
- const f=e.target.files[0];
- if(!f)return;
-
- const r=new FileReader();
-
- r.onload=async()=>{
+ const logo=$('printLogo');
+ if(logo){
   try{
-   const x=JSON.parse(r.result);
-
-   if(!Array.isArray(x.units)||!Array.isArray(x.backlogs)||!Array.isArray(x.history))
-    throw Error('Struktur file tidak sesuai.');
-
-   if(!confirm('Restore akan memasukkan data dari file ke database. Lanjutkan?'))
-    return;
-
-   setBusy(true);
-
-   for(const u of x.units){
-    const {error}=await db.from('pm_units').upsert({
-     code:u.code,name:u.name,model:u.model||'',
-     active:u.active!==false
-    },{onConflict:'code'});
-
-    if(error)throw error;
-   }
-
-   const {data:unitsNow,error:ue}=await db.from('pm_units').select('id,code');
-   if(ue)throw ue;
-
-   const unitMap=Object.fromEntries(unitsNow.map(u=>[u.code,u.id]));
-
-   for(const b of x.backlogs){
-    const unitCode=x.units.find(u=>u.id===b.unitId)?.code;
-    if(!unitMap[unitCode])continue;
-
-    const {error}=await db.from('pm_backlogs').upsert({
-     code:b.code,
-     unit_id:unitMap[unitCode],
-     title:b.title,
-     description:b.desc||'',
-     priority:b.priority||'P2',
-     status:b.status||'open',
-     reported_on:b.reported||new Date().toISOString().slice(0,10),
-     assignee:b.assignee||'',
-     updated_at:new Date().toISOString()
-    },{onConflict:'code'});
-
-    if(error)throw error;
-   }
-
-   notify('Restore backlog dan unit selesai. Riwayat lama tidak ditambahkan otomatis untuk mencegah duplikasi.');
-   await refreshAll();
-
-  }catch(err){
-   notify('Restore gagal: '+err.message);
-  }finally{
-   setBusy(false);
-   e.target.value='';
-  }
- };
-
- r.readAsText(f);
+   if(typeof logo.decode==='function')await logo.decode();
+   else if(!logo.complete)await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;});
+  }catch(err){console.warn('Logo cetak gagal dimuat:',err);}
+ }
+ let cleaned=false;
+ const cleanup=()=>{if(cleaned)return;cleaned=true;document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',cleanup);};
+ window.addEventListener('afterprint',cleanup,{once:true});
+ requestAnimationFrame(()=>setTimeout(()=>window.print(),150));
 }
-
-$('today').textContent=new Date().toLocaleDateString('id-ID',{
- weekday:'long',day:'numeric',month:'long',year:'numeric'
-});
-
+async function backupData(){const payload={exported_at:new Date().toISOString(),units:data.units,backlogs:data.backlogs,history:data.history};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download='backup_plant_maintenance_smbr.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function restoreData(e){if(!isAdmin()){e.target.value='';return notify('Hanya Admin yang dapat melakukan restore.');}const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.units)||!Array.isArray(x.backlogs)||!Array.isArray(x.history))throw Error('Struktur file tidak sesuai.');if(!confirm('Restore akan memasukkan data dari file ke database. Lanjutkan?'))return;setBusy(true);for(const u of x.units){const {error}=await db.from('pm_units').upsert({code:u.code,name:u.name,model:u.model||'',active:u.active!==false},{onConflict:'code'});if(error)throw error;}const {data:unitsNow,error:ue}=await db.from('pm_units').select('id,code');if(ue)throw ue;const unitMap=Object.fromEntries(unitsNow.map(u=>[u.code,u.id]));for(const b of x.backlogs){const unitCode=x.units.find(u=>u.id===b.unitId)?.code;if(!unitMap[unitCode])continue;const {error}=await db.from('pm_backlogs').upsert({code:b.code,unit_id:unitMap[unitCode],title:b.title,description:b.desc||'',priority:b.priority||'P2',status:b.status||'open',reported_on:b.reported||new Date().toISOString().slice(0,10),assignee:b.assignee||'',updated_at:new Date().toISOString()},{onConflict:'code'});if(error)throw error;}notify('Restore backlog dan unit selesai. Riwayat lama tidak ditambahkan otomatis untuk mencegah duplikasi.');await refreshAll();}catch(err){notify('Restore gagal: '+err.message);}finally{setBusy(false);e.target.value='';}};r.readAsText(f);}
+$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 initialize();
 </script>
 </body>
