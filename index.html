@@ -30,11 +30,21 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;
  body{background:white;color:#111}header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}.wrap{max-width:none;padding:0}
  .panel,.unit,.backlog,.stat,.unit-choice{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted,.meta,.stat span{color:#444}.units{grid-template-columns:repeat(2,1fr)}.pill{border:1px solid #aaa;color:#111;background:white}
  body.printing{background:white!important}body.printing>*:not(#printBacklogs){display:none!important}body.printing>#printBacklogs{display:block!important;background:white!important;color:#111!important;font-family:Arial,sans-serif;font-size:11px}
- .print-header{display:flex;align-items:flex-start;gap:12px;border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:18px}
- .print-header-logo{display:block;width:23mm;height:23mm;object-fit:contain;flex:0 0 23mm}
- .print-header-content{flex:1;min-width:0}
- .print-header h1{font-size:21px;margin:0}.print-header h2{font-size:16px;margin:3px 0}.print-header h3{font-size:13px;margin:5px 0}.print-header p{margin:4px 0}
- .print-unit{margin:18px 0;page-break-inside:auto}.print-unit h2{font-size:16px;border-bottom:1px solid #555;padding-bottom:6px}.print-item{border:1px solid #aaa;padding:9px;margin:8px 0;color:#111;page-break-inside:avoid}.print-item p{margin:4px 0}.print-muted{color:#444}
+ .print-header{display:flex;align-items:flex-start;gap:15px;width:100%;border-bottom:2px solid #222;padding-bottom:14px;margin-bottom:20px}
+ .print-header-logo{display:block;width:27mm;height:27mm;object-fit:contain;flex:0 0 27mm}
+ .print-header-content{flex:1;min-width:0;width:100%}
+ .print-header h1{font-size:27px;line-height:1.2;margin:0;letter-spacing:.3px}
+ .print-header h2{font-size:20px;line-height:1.25;margin:4px 0}
+ .print-header h3{font-size:16px;line-height:1.3;margin:7px 0}
+ .print-header p{font-size:13px;line-height:1.4;margin:5px 0}
+ .print-unit{margin:16px 0 22px;break-inside:avoid;page-break-inside:avoid;width:100%;box-sizing:border-box}
+ .print-unit h2{font-size:20px;border-bottom:1px solid #555;padding:0 0 8px;margin:0 0 10px}
+ .print-unit-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin:0 0 12px;padding:10px 12px;background:#f5f5f5;border:1px solid #ddd;box-sizing:border-box}
+ .print-unit-meta span{display:block;font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+ .print-item{display:block;width:100%;box-sizing:border-box;border:1px solid #aaa;padding:13px 15px;margin:10px 0;color:#111;break-inside:avoid;page-break-inside:avoid;font-size:14px;line-height:1.55}
+ .print-item p{font-size:14px;line-height:1.55;margin:6px 0}
+ .print-item strong{font-size:15px}
+ .print-muted{color:#333;font-size:14px;line-height:1.5}
 }
 </style>
 </head>
@@ -127,8 +137,12 @@ async function printReport(){
  data.units.forEach(unit=>{
   const items=data.backlogs.filter(b=>String(b.unitId)===String(unit.id));
   html+=`<section class="print-unit"><h2>${esc(unit.code||unit.name)}</h2>
-  <p class="print-muted">Nama Unit: ${esc(unit.name||'-')}<br>Model: ${esc(unit.model||'-')}<br>
-  Status: ${unit.active===true?'RFU':'Non-RFU'}<br>Total Backlog: ${items.length}</p>`;
+  <div class="print-unit-meta print-muted">
+   <span><b>Nama Unit:</b> ${esc(unit.name||'-')}</span>
+   <span><b>Model:</b> ${esc(unit.model||'-')}</span>
+   <span><b>Status:</b> ${unit.active===true?'RFU':'Non-RFU'}</span>
+   <span><b>Total Backlog:</b> ${items.length}</span>
+  </div>`;
   if(items.length===0)html+='<div class="print-item">Tidak ada backlog pada unit ini.</div>';
   else items.forEach((b,index)=>{html+=`<div class="print-item"><strong>BACKLOG ${index+1}</strong>
    <p><b>Kode:</b> ${esc(b.code||'-')}</p><p><b>Temuan:</b> ${esc(b.title||'-')}</p>
