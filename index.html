@@ -25,14 +25,14 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){header{padding:11px 4vw}.logo-img{width:62px;height:62px}.brand{gap:9px}.brand h1{font-size:12px}.brand small{font-size:10px}.topline h2{font-size:21px}.units{grid-template-columns:1fr}.grid{gap:8px}.stat{padding:11px}.stat strong{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{padding:9px 10px;font-size:12px}.userbox{max-width:130px;overflow:hidden}.userbox small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.login-logo{width:120px;height:120px}}
 /* Ruang header disisihkan untuk logo berulang pada hasil cetak. */
-@page{size:A4;margin:34mm 14mm 14mm 14mm}
+@page{size:A4;margin:38mm 14mm 15mm 14mm}
 @media print{
  body{background:white;color:#111}header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}.wrap{max-width:none;padding:0}
  .panel,.unit,.backlog,.stat,.unit-choice{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted,.meta,.stat span{color:#444}.units{grid-template-columns:repeat(2,1fr)}.pill{border:1px solid #aaa;color:#111;background:white}
  body.printing{background:white!important}body.printing>*:not(#printBacklogs){display:none!important}body.printing>#printBacklogs{display:block!important;background:white!important;color:#111!important;font-family:Arial,sans-serif;font-size:11px}
  /* Fixed element di area print diulang browser pada setiap halaman. */
- .print-logo-repeat{display:block!important;position:fixed!important;top:-29mm!important;left:0!important;right:0!important;width:100%!important;height:24mm!important;text-align:center!important;z-index:99999!important}
- .print-logo-repeat img{display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;margin:0 auto!important}
+ .print-logo-repeat{display:block!important;position:fixed!important;top:-33mm!important;left:0!important;right:0!important;width:100%!important;height:25mm!important;text-align:center!important;z-index:999999!important;background:white!important}
+ .print-logo-repeat img{display:block!important;width:22mm!important;height:22mm!important;object-fit:contain!important;margin:0 auto!important}
  .print-header{border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:18px}.print-header h1{font-size:21px;margin:0}.print-header h2{font-size:16px;margin:3px 0}.print-header p{margin:4px 0}
  .print-unit{margin:18px 0;page-break-inside:auto}.print-unit h2{font-size:16px;border-bottom:1px solid #555;padding-bottom:6px}.print-item{border:1px solid #aaa;padding:9px;margin:8px 0;color:#111;page-break-inside:avoid}.print-item p{margin:4px 0}.print-muted{color:#444}
 }
@@ -108,11 +108,12 @@ function downloadCSV(rows,name){const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+Stri
 function exportCSV(){const rows=[['Kode Backlog','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code||'',b.title,b.desc,b.priority,statusLabel(b.status),b.reported,b.assignee])];downloadCSV(rows,'laporan_backlog_smbr.csv');}
 function exportHistory(){const rows=[['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],...data.history.map(h=>[h.completed,h.code,h.unitCode,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])];downloadCSV(rows,'history_perbaikan_smbr.csv');}
 
-/* Cetak laporan semua unit dan backlog. Logo diulang pada setiap halaman cetak. */
+/* Cetak laporan semua unit dan backlog. Logo PSP disiapkan untuk header setiap halaman PDF. */
 async function printReport(){
  const box=$('printBacklogs');
  const totalRFU=data.units.filter(u=>u.active===true).length;
- const logoURL=new URL('assets/logo_pt_psp.png',document.baseURI).href;
+ const existingLogo=document.querySelector('.logo-img');
+ const logoURL=existingLogo?existingLogo.src:new URL('assets/logo_pt_psp.png',document.baseURI).href;
  let html=`<div class="print-logo-repeat"><img id="printLogo" src="${logoURL}" alt="Logo PSP"></div>
  <div class="print-header"><h1>PLANT MAINTENANCE</h1><h2>SITE SMBR</h2><h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
  <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
@@ -133,16 +134,26 @@ async function printReport(){
  box.innerHTML=html;
  document.body.classList.add('printing');
  const logo=$('printLogo');
- if(logo){
-  try{
-   if(typeof logo.decode==='function')await logo.decode();
-   else if(!logo.complete)await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve;});
-  }catch(err){console.warn('Logo cetak gagal dimuat:',err);}
+ try{
+  if(logo){
+   await new Promise(resolve=>{
+    if(logo.complete&&logo.naturalWidth>0)resolve();
+    else{logo.onload=resolve;logo.onerror=resolve;}
+   });
+   if(logo.naturalWidth===0)console.error('Logo PSP gagal dimuat:',logoURL);
+  }
+  await new Promise(resolve=>setTimeout(resolve,400));
+  window.addEventListener('afterprint',()=>{
+   document.body.classList.remove('printing');
+   box.innerHTML='';
+  },{once:true});
+  window.print();
+ }catch(error){
+  document.body.classList.remove('printing');
+  box.innerHTML='';
+  console.error('Gagal mencetak laporan:',error);
+  alert('Gagal membuat laporan PDF.');
  }
- let cleaned=false;
- const cleanup=()=>{if(cleaned)return;cleaned=true;document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',cleanup);};
- window.addEventListener('afterprint',cleanup,{once:true});
- requestAnimationFrame(()=>setTimeout(()=>window.print(),150));
 }
 async function backupData(){const payload={exported_at:new Date().toISOString(),units:data.units,backlogs:data.backlogs,history:data.history};const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.href=url;a.download='backup_plant_maintenance_smbr.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function restoreData(e){if(!isAdmin()){e.target.value='';return notify('Hanya Admin yang dapat melakukan restore.');}const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.units)||!Array.isArray(x.backlogs)||!Array.isArray(x.history))throw Error('Struktur file tidak sesuai.');if(!confirm('Restore akan memasukkan data dari file ke database. Lanjutkan?'))return;setBusy(true);for(const u of x.units){const {error}=await db.from('pm_units').upsert({code:u.code,name:u.name,model:u.model||'',active:u.active!==false},{onConflict:'code'});if(error)throw error;}const {data:unitsNow,error:ue}=await db.from('pm_units').select('id,code');if(ue)throw ue;const unitMap=Object.fromEntries(unitsNow.map(u=>[u.code,u.id]));for(const b of x.backlogs){const unitCode=x.units.find(u=>u.id===b.unitId)?.code;if(!unitMap[unitCode])continue;const {error}=await db.from('pm_backlogs').upsert({code:b.code,unit_id:unitMap[unitCode],title:b.title,description:b.desc||'',priority:b.priority||'P2',status:b.status||'open',reported_on:b.reported||new Date().toISOString().slice(0,10),assignee:b.assignee||'',updated_at:new Date().toISOString()},{onConflict:'code'});if(error)throw error;}notify('Restore backlog dan unit selesai. Riwayat lama tidak ditambahkan otomatis untuk mencegah duplikasi.');await refreshAll();}catch(err){notify('Restore gagal: '+err.message);}finally{setBusy(false);e.target.value='';}};r.readAsText(f);}
