@@ -30,10 +30,10 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;
  body{background:white;color:#111}header,.actions,.filters,.tabs,.cardactions,.notice,.no-print,.userbox{display:none!important}.wrap{max-width:none;padding:0}
  .panel,.unit,.backlog,.stat,.unit-choice{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}.muted,.meta,.stat span{color:#444}.units{grid-template-columns:repeat(2,1fr)}.pill{border:1px solid #aaa;color:#111;background:white}
  body.printing{background:white!important}body.printing>*:not(#printBacklogs){display:none!important}body.printing>#printBacklogs{display:block!important;background:white!important;color:#111!important;font-family:Arial,sans-serif;font-size:11px}
- /* Fixed element di area print diulang browser pada setiap halaman. */
- .print-logo-repeat{display:block!important;position:fixed!important;top:-33mm!important;left:0!important;right:auto!important;width:25mm!important;height:25mm!important;text-align:left!important;z-index:999999!important;background:white!important}
- .print-logo-repeat img{display:block!important;width:22mm!important;height:22mm!important;object-fit:contain!important;margin:0!important}
- .print-header{border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:18px}.print-header h1{font-size:21px;margin:0}.print-header h2{font-size:16px;margin:3px 0}.print-header p{margin:4px 0}
+ .print-header{display:flex;align-items:flex-start;gap:12px;border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:18px}
+ .print-header-logo{display:block;width:23mm;height:23mm;object-fit:contain;flex:0 0 23mm}
+ .print-header-content{flex:1;min-width:0}
+ .print-header h1{font-size:21px;margin:0}.print-header h2{font-size:16px;margin:3px 0}.print-header h3{font-size:13px;margin:5px 0}.print-header p{margin:4px 0}
  .print-unit{margin:18px 0;page-break-inside:auto}.print-unit h2{font-size:16px;border-bottom:1px solid #555;padding-bottom:6px}.print-item{border:1px solid #aaa;padding:9px;margin:8px 0;color:#111;page-break-inside:avoid}.print-item p{margin:4px 0}.print-muted{color:#444}
 }
 </style>
@@ -114,10 +114,16 @@ async function printReport(){
  const totalRFU=data.units.filter(u=>u.active===true).length;
  const existingLogo=document.querySelector('.logo-img');
  const logoURL=existingLogo?existingLogo.src:new URL('assets/logo_pt_psp.png',document.baseURI).href;
- let html=`<div class="print-logo-repeat"><img id="printLogo" src="${logoURL}" alt="Logo PSP"></div>
- <div class="print-header"><h1>PLANT MAINTENANCE</h1><h2>SITE SMBR</h2><h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
- <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
- <p>Total Unit RFU: ${totalRFU} / ${data.units.length}</p><hr></div>`;
+ let html=`<div class="print-header">
+ <img id="printLogo" class="print-header-logo" src="${logoURL}" alt="Logo PSP">
+ <div class="print-header-content">
+   <h1>PLANT MAINTENANCE</h1>
+   <h2>SITE SMBR</h2>
+   <h3>LAPORAN RINCIAN BACKLOG PER UNIT</h3>
+   <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+   <p>Total Unit RFU: ${totalRFU} / ${data.units.length}</p>
+ </div>
+ </div>`;
  data.units.forEach(unit=>{
   const items=data.backlogs.filter(b=>String(b.unitId)===String(unit.id));
   html+=`<section class="print-unit"><h2>${esc(unit.code||unit.name)}</h2>
