@@ -222,8 +222,6 @@ color:var(--muted);
 margin-top:8px
 }
 
-/* DASHBOARD KARTU PROGRES */
-
 .unit-progress{
 margin-top:17px;
 padding-top:14px;
@@ -542,8 +540,6 @@ height:75px;
 object-fit:contain
 }
 
-/* FORMAT CETAK HISTORY */
-
 .print-history-table{
 width:100%;
 min-width:0;
@@ -744,6 +740,7 @@ margin:12mm
 <th>Tindakan</th>
 <th>K3</th>
 <th>LOTTO</th>
+<th>Aksi</th>
 </tr>
 </thead>
 <tbody id="historyRows"></tbody>
@@ -1133,7 +1130,7 @@ ${admin()
 
 }
 
-/* HISTORY */
+/* HISTORY PERBAIKAN */
 
 $('historyRows').innerHTML=data.history.map(h=>`
 
@@ -1145,9 +1142,23 @@ $('historyRows').innerHTML=data.history.map(h=>`
 <td>${esc(h.repair)}</td>
 <td>${h.k3?'Ya':'-'}</td>
 <td>${h.lotto?'Ya':'-'}</td>
+<td>
+${admin()
+?`<button class="danger small"
+onclick="removeHistory('${esc(h.id)}')">
+Hapus
+</button>`
+:'-'}
+</td>
 </tr>
 
-`).join('');
+`).join('')||`
+<tr>
+<td colspan="8" style="text-align:center;color:var(--muted)">
+Belum ada History Perbaikan.
+</td>
+</tr>
+`;
 
 /* MASTER UNIT */
 
@@ -1481,7 +1492,43 @@ if(!admin()||!confirm('Hapus backlog secara permanen?'))return;
 let{error}=await db.from('pm_backlogs').delete().eq('id',id);
 
 if(error)alert(error.message);
-else refresh();
+else await refresh();
+
+}
+
+/* HAPUS HISTORY PERBAIKAN - ADMIN */
+
+async function removeHistory(id){
+
+if(!admin()){
+return alert('Hanya Admin yang dapat menghapus History.');
+}
+
+const h=data.history.find(x=>String(x.id)===String(id));
+
+if(!h){
+return alert('Data History tidak ditemukan.');
+}
+
+const confirmed=confirm(
+`Hapus History pekerjaan ${h.code||''} secara permanen?\n\nData yang dihapus tidak dapat dikembalikan.`
+);
+
+if(!confirmed)return;
+
+const{error}=await db
+.from('pm_history')
+.delete()
+.eq('id',id);
+
+if(error){
+alert('Gagal menghapus History: '+error.message);
+return;
+}
+
+alert('History pekerjaan berhasil dihapus.');
+
+await refresh();
 
 }
 
@@ -1586,7 +1633,7 @@ if(!confirm('Hapus unit?'))return;
 let{error}=await db.from('pm_units').delete().eq('id',id);
 
 if(error)alert(error.message);
-else refresh();
+else await refresh();
 
 }
 
