@@ -9,33 +9,17 @@
 <link rel="manifest" href="./manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
 <style>
-:root{
---bg:#0a1120;--panel:#142238;--line:#30435c;
---txt:#f1f5fb;--muted:#91a3ba;
---yellow:#f5bd24;--green:#35c78a;
---red:#ef6262;--blue:#56a5f5
-}
+:root{--bg:#0a1120;--panel:#142238;--line:#30435c;--txt:#f1f5fb;--muted:#91a3ba;--yellow:#f5bd24;--green:#35c78a;--red:#ef6262;--blue:#56a5f5}
 *{box-sizing:border-box}
-body{
-margin:0;background:radial-gradient(ellipse at top right,#192c45,transparent 40%),var(--bg);
-color:var(--txt);font:14px/1.6 Arial,sans-serif
-}
-button{
-border:0;border-radius:9px;padding:10px 15px;
-font-weight:700;cursor:pointer;background:var(--yellow);color:#171717
-}
+body{margin:0;background:radial-gradient(ellipse at top right,#192c45,transparent 40%),var(--bg);color:var(--txt);font:14px/1.6 Arial,sans-serif}
+button{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer;background:var(--yellow);color:#171717}
 button:hover{filter:brightness(1.1)}
 .secondary{background:#203149;color:var(--txt);border:1px solid var(--line)}
 .danger{background:#51252b;color:#ffdadd}
 .small{font-size:12px;padding:7px 11px}
 .hidden,[hidden]{display:none!important}
-header{
-position:sticky;top:0;z-index:10;background:#0c1727ed;
-border-bottom:1px solid var(--line);padding:12px 4%;
-display:flex;align-items:center;justify-content:space-between;gap:12px
-}
+header{position:sticky;top:0;z-index:10;background:#0c1727ed;border-bottom:1px solid var(--line);padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand,.actions,.filters,.tabs,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand h1{font-size:15px;margin:0}
 .brand small,.muted{color:var(--muted)}
@@ -45,43 +29,19 @@ main{max-width:1350px;margin:auto;padding:28px 4% 50px}
 .eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:2px}
 h2{font-size:26px;margin:5px 0}
 h3{margin-top:0}
-
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
-.stat{
-position:relative;overflow:hidden;
-background:linear-gradient(145deg,#1c3049,#121e31);
-border:1px solid var(--line);border-radius:14px;padding:19px;min-height:145px
-}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#1c3049,#121e31);border:1px solid var(--line);border-radius:14px;padding:19px;min-height:145px}
 .stat[onclick]{cursor:pointer}
 .stat span{color:var(--muted);font-size:12px}
 .stat b{display:block;font-size:34px;color:var(--yellow);margin-top:8px}
 .stat:nth-child(2) b{color:var(--blue)}
-.stat:nth-child(3) b{color:var(--green)}
-.stat:nth-child(4) b{color:var(--green)}
-.stat-icon{
-width:46px;height:46px;display:flex;
-align-items:center;justify-content:center;
-border-radius:12px;background:#263b55;margin-bottom:12px
-}
-.stat-icon svg{
-width:27px;height:27px;stroke:currentColor;fill:none;
-stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
-}
-.stat-icon.yellow{color:#f5bd24}
-.stat-icon.blue{color:#56a5f5}
-.stat-icon.green{color:#35c78a}
-.stat-icon.orange{color:#ffad55}
-
-.panel{
-background:var(--panel);border:1px solid var(--line);
-border-radius:15px;padding:20px;margin-top:15px
-}
+.stat:nth-child(3) b,.stat:nth-child(4) b{color:var(--green)}
+.stat-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#263b55;margin-bottom:12px}
+.stat-icon svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat-icon.yellow{color:#f5bd24}.stat-icon.blue{color:#56a5f5}.stat-icon.green{color:#35c78a}.stat-icon.orange{color:#ffad55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-top:15px}
 .units{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.unit{
-width:100%;text-align:left;background:linear-gradient(145deg,#203650,#15243a);
-color:var(--txt);border:1px solid var(--line);
-padding:20px;border-radius:13px
-}
+.unit{width:100%;text-align:left;background:linear-gradient(145deg,#203650,#15243a);color:var(--txt);border:1px solid var(--line);padding:20px;border-radius:13px}
 .unit strong{display:block;color:var(--yellow);font-size:23px}
 .unit small{display:block;color:var(--muted);margin-top:8px}
 .unit-progress{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
@@ -91,24 +51,15 @@ padding:20px;border-radius:13px
 .progress-item{background:#0d1b2d;padding:8px;border-radius:8px}
 .progress-item span{display:block;font-size:10px;color:var(--muted)}
 .progress-item b{font-size:17px}
-input,select,textarea{
-width:100%;padding:11px;background:#0c1727;color:var(--txt);
-border:1px solid var(--line);border-radius:9px;font:inherit
-}
+input,select,textarea{width:100%;padding:11px;background:#0c1727;color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}
 input:focus,select:focus,textarea:focus{border-color:var(--yellow);outline:none}
 .filters{margin:16px 0}
-.filters input{max-width:300px}
-.filters select{max-width:190px}
-.card,.replacement-card{
-background:linear-gradient(145deg,#1b2c43,#121f32);
-border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:12px
-}
+.filters input{max-width:300px}.filters select{max-width:190px}
+.card,.replacement-card{background:linear-gradient(145deg,#1b2c43,#121f32);border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:12px}
 .row{justify-content:space-between}
 .code{color:var(--yellow);font:700 12px monospace}
 .pill{display:inline-block;border-radius:20px;padding:4px 10px;background:#293b53;font-size:11px;margin:4px 3px}
-.p1{background:#56252d;color:#ffb7bd}
-.p2{background:#59471e;color:#ffdc82}
-.p3{background:#213c59;color:#b7d9ff}
+.p1{background:#56252d;color:#ffb7bd}.p2{background:#59471e;color:#ffdc82}.p3{background:#213c59;color:#b7d9ff}
 .tabs{border-bottom:1px solid var(--line);margin-top:28px;gap:5px;flex-wrap:nowrap;overflow-x:auto}
 .tab{background:transparent;color:var(--muted);border-radius:0;padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap}
 .tab.active{color:var(--yellow);border-bottom:2px solid var(--yellow)}
@@ -116,42 +67,23 @@ border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:12px
 table{border-collapse:collapse;width:100%;min-width:650px}
 td,th{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:12px}
 th{background:#203149;color:var(--yellow)}
-.modal{
-display:none;position:fixed;inset:0;background:#000b;z-index:20;
-align-items:center;justify-content:center;padding:15px
-}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.dialog{
-background:#15243a;border:1px solid #394d68;border-radius:17px;
-padding:23px;width:min(650px,100%);max-height:92vh;overflow:auto
-}
+.dialog{background:#15243a;border:1px solid #394d68;border-radius:17px;padding:23px;width:min(650px,100%);max-height:92vh;overflow:auto}
 .dialog h3{color:var(--yellow)}
 .form,.replacement-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .field{display:grid;gap:7px}
 .field.full{grid-column:1/-1}
 .field label{font-size:12px;color:#bdcadd}
 .foot{display:flex;justify-content:end;gap:9px;margin-top:20px}
-.login{
-position:fixed;inset:0;z-index:30;
-background:radial-gradient(ellipse at top,#1d3552,transparent 60%),#0a1120;
-display:grid;place-items:center;padding:18px
-}
-.loginbox{
-width:min(410px,100%);padding:32px;text-align:center;
-background:#17263b;border:1px solid #394d68;border-radius:20px
-}
+.login{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at top,#1d3552,transparent 60%),#0a1120;display:grid;place-items:center;padding:18px}
+.loginbox{width:min(410px,100%);padding:32px;text-align:center;background:#17263b;border:1px solid #394d68;border-radius:20px}
 .loginbox img{width:120px;height:120px;object-fit:contain}
 .loginbox button{width:100%;margin-top:15px}
 .notice{margin-top:22px;padding:14px;background:#352d18;color:#ffe6a0;border-radius:10px;font-size:12px}
-.photo-preview{
-width:100%;height:125px;object-fit:contain;
-background:#0a1120;border:1px dashed var(--line);border-radius:9px;margin-top:8px
-}
+.photo-preview{width:100%;height:125px;object-fit:contain;background:#0a1120;border:1px dashed var(--line);border-radius:9px;margin-top:8px}
 .replacement-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.photo-size-control{
-display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-background:#0d1b2d;padding:12px;border-radius:9px
-}
+.photo-size-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0d1b2d;padding:12px;border-radius:9px}
 .photo-size-control input{flex:1;min-width:130px;padding:0}
 .photo-size-control output{color:var(--yellow);font-weight:bold;min-width:55px}
 .saved-size{margin-top:12px;padding:12px;background:#0d1b2d;border-radius:9px}
@@ -159,54 +91,42 @@ background:#0d1b2d;padding:12px;border-radius:9px
 .saved-size label{font-size:12px;color:var(--muted)}
 .local-info{font-size:12px;color:#a9c5e8;margin-top:8px}
 
-/* LAPORAN REPLACEMENT */
-.report-page{
---photo-height:125px;
-background:#fff;color:#111;padding:16px;
-font:10px/1.35 Arial,sans-serif;width:100%;
+/* HEADER LOGO PADA HASIL CETAK */
+.print-company-header,.report-company-header{
+display:flex;align-items:center;justify-content:center;gap:15px;
+border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:15px;
 }
+.print-company-header img,.report-company-header img{
+width:85px;height:75px;object-fit:contain;
+}
+.print-company-header h1,.report-company-header h2{
+margin:0;color:#111;font-size:17px;
+}
+.print-company-header p,.report-company-header p{
+margin:3px 0;color:#333;font-size:11px;
+}
+
+/* LAPORAN REPLACEMENT */
+.report-page{--photo-height:125px;background:#fff;color:#111;padding:16px;font:10px/1.35 Arial,sans-serif;width:100%}
 .report-page h2,.report-page h3{color:#111}
 .report-page h2{font-size:16px;margin:2px 0}
 .report-page h3{font-size:11px;margin:8px 0 4px}
 .report-line{border-bottom:1px solid #ccc;padding:4px 0}
-.report-photo-grid{
-display:grid;grid-template-columns:1fr 1fr;gap:10px;
-align-items:start;margin-top:7px
-}
-.report-photo{
-margin:0;min-width:0;break-inside:avoid;page-break-inside:avoid
-}
+.report-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:7px}
+.report-photo{margin:0;min-width:0;break-inside:avoid;page-break-inside:avoid}
 .report-photo h3{font-size:10px;margin:4px 0}
-.report-photo img{
-display:block;width:100%;height:var(--photo-height);
-object-fit:contain;border:1px solid #bbb;margin-top:4px
-}
-.report-photo-empty{
-height:var(--photo-height);border:1px dashed #aaa;
-display:grid;place-items:center;color:#777;font-size:10px
-}
+.report-photo img{display:block;width:100%;height:var(--photo-height);object-fit:contain;border:1px solid #bbb;margin-top:4px}
+.report-photo-empty{height:var(--photo-height);border:1px dashed #aaa;display:grid;place-items:center;color:#777;font-size:10px}
 #printArea{background:white;color:#111}
-@media(max-width:850px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.units{grid-template-columns:repeat(2,1fr)}
-}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:550px){
-header{padding:9px 3%}
-.logo{width:58px;height:58px}
-.brand h1{font-size:12px}
-main{padding:20px 3%}
-.stats{gap:8px}
-.stat{padding:13px}
-.stat b{font-size:27px}
-.stat-icon{width:40px;height:40px}
-.stat-icon svg{width:24px;height:24px}
-.units{grid-template-columns:1fr}
-.form,.replacement-form{grid-template-columns:1fr}
-.field.full{grid-column:auto}
-.panel{padding:14px}
+header{padding:9px 3%}.logo{width:58px;height:58px}.brand h1{font-size:12px}
+main{padding:20px 3%}.stats{gap:8px}.stat{padding:13px}.stat b{font-size:27px}
+.stat-icon{width:40px;height:40px}.stat-icon svg{width:24px;height:24px}
+.units{grid-template-columns:1fr}.form,.replacement-form{grid-template-columns:1fr}
+.field.full{grid-column:auto}.panel{padding:14px}
 .filters input,.filters select{max-width:100%;flex:1 1 100%}
-.report-page{padding:12px}
-.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
+.report-page{padding:12px}.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
 }
 @media print{
 body>*:not(#printArea){display:none!important}
@@ -217,10 +137,8 @@ body>*:not(#printArea){display:none!important}
 }
 </style>
 </head>
-
 <body>
 <div id="printArea" hidden></div>
-
 <div class="login" id="login">
 <div class="loginbox">
 <img src="assets/logo_pt_psp.png" alt="Logo PSP">
@@ -230,7 +148,6 @@ body>*:not(#printArea){display:none!important}
 <p id="loginMsg" class="muted"></p>
 </div>
 </div>
-
 <header>
 <div class="brand">
 <img class="logo" src="assets/logo_pt_psp.png" alt="PSP">
@@ -243,14 +160,9 @@ body>*:not(#printArea){display:none!important}
 <button class="secondary small" onclick="logout()">Keluar</button>
 </div>
 </header>
-
 <main>
 <div class="top">
-<div>
-<div class="eyebrow">MAINTENANCE CONTROL CENTER</div>
-<h2>Dashboard Monitoring</h2>
-<div id="today" class="muted"></div>
-</div>
+<div><div class="eyebrow">MAINTENANCE CONTROL CENTER</div><h2>Dashboard Monitoring</h2><div id="today" class="muted"></div></div>
 <div class="actions">
 <button class="secondary admin" onclick="$('restoreFile').click()">Restore</button>
 <input hidden id="restoreFile" type="file" accept=".json" onchange="restore(event)">
@@ -259,56 +171,11 @@ body>*:not(#printArea){display:none!important}
 </div>
 </div>
 
-<!-- DASHBOARD DENGAN IKON -->
 <div class="stats">
-
-<div class="stat" onclick="tab('backlogs')">
-<div class="stat-icon yellow">
-<svg viewBox="0 0 24 24">
-<path d="M3 21h18"/>
-<path d="M5 21V7l7-4 7 4v14"/>
-<path d="M9 21v-6h6v6"/>
-<path d="M9 9h.01M15 9h.01"/>
-</svg>
-</div>
-<span>Total Unit RFU</span>
-<b id="sUnits">0</b>
-</div>
-
-<div class="stat" onclick="tab('backlogs')">
-<div class="stat-icon blue">
-<svg viewBox="0 0 24 24">
-<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/>
-</svg>
-</div>
-<span>Backlog Aktif</span>
-<b id="sBacklogs">0</b>
-</div>
-
-<div class="stat" onclick="tab('replacement')">
-<div class="stat-icon green">
-<svg viewBox="0 0 24 24">
-<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-<path d="M14 2v6h6"/>
-<path d="M8 13h8M8 17h8"/>
-<path d="M8 9h2"/>
-</svg>
-</div>
-<span>Replacement Report</span>
-<b id="sReplacement">0</b>
-</div>
-
-<div class="stat" onclick="tab('history')">
-<div class="stat-icon orange">
-<svg viewBox="0 0 24 24">
-<circle cx="12" cy="12" r="9"/>
-<path d="m8 12 3 3 5-6"/>
-</svg>
-</div>
-<span>Selesai Bulan Ini</span>
-<b id="sDone">0</b>
-</div>
-
+<div class="stat" onclick="tab('backlogs')"><div class="stat-icon yellow"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 9h.01M15 9h.01"/></svg></div><span>Total Unit RFU</span><b id="sUnits">0</b></div>
+<div class="stat" onclick="tab('backlogs')"><div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg></div><span>Backlog Aktif</span><b id="sBacklogs">0</b></div>
+<div class="stat" onclick="tab('replacement')"><div class="stat-icon green"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/><path d="M8 9h2"/></svg></div><span>Replacement Report</span><b id="sReplacement">0</b></div>
+<div class="stat" onclick="tab('history')"><div class="stat-icon orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><span>Selesai Bulan Ini</span><b id="sDone">0</b></div>
 </div>
 
 <div class="tabs">
@@ -319,28 +186,13 @@ body>*:not(#printArea){display:none!important}
 </div>
 
 <section class="panel" id="backlogsView">
-<div id="unitList">
-<h3>Daftar Unit RFU</h3>
-<div id="unitCards" class="units"></div>
-</div>
+<div id="unitList"><h3>Daftar Unit RFU</h3><div id="unitCards" class="units"></div></div>
 <div id="unitDetail" hidden>
-<div class="actions">
-<button class="secondary small" onclick="selected=null;render()">← Kembali</button>
-<h3 id="unitTitle"></h3>
-</div>
+<div class="actions"><button class="secondary small" onclick="selected=null;render()">← Kembali</button><h3 id="unitTitle"></h3></div>
 <div class="filters">
 <input id="q" placeholder="Cari kode / temuan" oninput="render()">
-<select id="pf" onchange="render()">
-<option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option>
-</select>
-<select id="sf" onchange="render()">
-<option value="">Semua Status</option>
-<option value="open">Open</option>
-<option value="in_progress">In Progress</option>
-<option value="waiting_parts">Waiting Parts</option>
-<option value="completed">Completed</option>
-<option value="cancelled">Cancelled</option>
-</select>
+<select id="pf" onchange="render()"><option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option></select>
+<select id="sf" onchange="render()"><option value="">Semua Status</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
 </div>
 <div id="backlogCards"></div>
 </div>
@@ -348,12 +200,10 @@ body>*:not(#printArea){display:none!important}
 
 <section class="panel" id="historyView" hidden>
 <h3>History Perbaikan</h3>
-<div class="tablewrap">
-<table>
+<div class="tablewrap"><table>
 <thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th><th>Aksi</th></tr></thead>
 <tbody id="historyRows"></tbody>
-</table>
-</div>
+</table></div>
 <div class="actions" style="margin-top:15px">
 <button class="secondary small" onclick="printHistory()">Cetak / PDF</button>
 <button class="secondary small" onclick="exportHistory()">Export History CSV</button>
@@ -362,116 +212,48 @@ body>*:not(#printArea){display:none!important}
 
 <section class="panel" id="unitsView" hidden>
 <div class="row"><h3>Master Unit</h3><button class="admin" onclick="addUnit()">+ Tambah Unit</button></div>
-<div class="tablewrap">
-<table>
+<div class="tablewrap"><table>
 <thead><tr><th>Kode</th><th>Nama</th><th>Model</th><th>Status</th><th>Aksi</th></tr></thead>
 <tbody id="unitRows"></tbody>
-</table>
-</div>
+</table></div>
 </section>
 
 <section class="panel" id="replacementView" hidden>
-<div class="row">
-<div>
-<h3>REPLACEMENT REPORT</h3>
-<p class="muted">SITE BATURAJA · Component Replacement</p>
-</div>
-<button onclick="newReplacement()">+ Input Replacement</button>
-</div>
+<div class="row"><div><h3>REPLACEMENT REPORT</h3><p class="muted">SITE BATURAJA · Component Replacement</p></div><button onclick="newReplacement()">+ Input Replacement</button></div>
 <p class="local-info">PENYIMPANAN LOKAL HP · Data dan foto Replacement tidak dikirim ke Supabase.</p>
-
 <div id="replacementForm" class="replacement-card" hidden>
 <h3 id="replacementFormTitle">Form Replacement Report</h3>
 <div class="replacement-form">
-<div class="field">
-<label>Tanggal *</label>
-<input id="rDate" type="date">
-</div>
-<div class="field">
-<label>No. Unit *</label>
-<input id="rUnit" placeholder="Contoh: SM 17">
-</div>
-<div class="field">
-<label>HM Unit *</label>
-<input id="rHMUnit" placeholder="Contoh: 14314 H">
-</div>
-<div class="field full">
-<label>Item Pekerjaan *</label>
-<input id="rJob" placeholder="Replace Cylinder Steering P3">
-</div>
+<div class="field"><label>Tanggal *</label><input id="rDate" type="date"></div>
+<div class="field"><label>No. Unit *</label><input id="rUnit" placeholder="Contoh: SM 17"></div>
+<div class="field"><label>HM Unit *</label><input id="rHMUnit" placeholder="Contoh: 14314 H"></div>
+<div class="field full"><label>Item Pekerjaan *</label><input id="rJob" placeholder="Replace Cylinder Steering P3"></div>
 <div class="field full"><h3>A. DATA COMPONENT YANG DIGANTI</h3></div>
-<div class="field">
-<label>Info Comp</label>
-<input id="rOldInfo" placeholder="Andalan">
-</div>
-<div class="field">
-<label>Life Comp Hours</label>
-<input id="rLife" placeholder="708 H">
-</div>
-<div class="field">
-<label>Alasan Penggantian</label>
-<input id="rReason" placeholder="Macet">
-</div>
-<div class="field">
-<label>HM</label>
-<input id="rHM" placeholder="14319">
-</div>
+<div class="field"><label>Info Comp</label><input id="rOldInfo" placeholder="Andalan"></div>
+<div class="field"><label>Life Comp Hours</label><input id="rLife" placeholder="708 H"></div>
+<div class="field"><label>Alasan Penggantian</label><input id="rReason" placeholder="Macet"></div>
+<div class="field"><label>HM</label><input id="rHM" placeholder="14319"></div>
 <div class="field full"><h3>B. DATA COMPONENT PENGGANTI</h3></div>
-<div class="field">
-<label>Info Comp</label>
-<input id="rNewInfo" placeholder="New Andalan">
-</div>
-<div class="field">
-<label>Comp Hours Start</label>
-<input id="rStart" placeholder="0">
-</div>
+<div class="field"><label>Info Comp</label><input id="rNewInfo" placeholder="New Andalan"></div>
+<div class="field"><label>Comp Hours Start</label><input id="rStart" placeholder="0"></div>
 <div class="field full"><h3>C. DOKUMENTASI FOTO</h3></div>
-<div class="field full">
-<label>Ukuran Foto pada Laporan</label>
-<div class="photo-size-control">
-<input id="rPhotoSize" type="range" min="70" max="220" step="10" value="125" oninput="updatePhotoSize()">
-<output id="rPhotoSizeValue">125 px</output>
+<div class="field full"><label>Ukuran Foto pada Laporan</label><div class="photo-size-control"><input id="rPhotoSize" type="range" min="70" max="220" step="10" value="125" oninput="updatePhotoSize()"><output id="rPhotoSizeValue">125 px</output></div><small class="muted">Ukuran tinggi foto BEFORE dan AFTER. Kedua foto dicetak berdampingan.</small></div>
+<div class="field"><label>Foto Component Lama (BEFORE)</label><input id="rBefore" type="file" accept="image/*"><img id="rBeforePreview" class="photo-preview" hidden><small class="muted" id="rBeforeNote"></small></div>
+<div class="field"><label>Foto Component Baru (AFTER)</label><input id="rAfter" type="file" accept="image/*"><img id="rAfterPreview" class="photo-preview" hidden><small class="muted" id="rAfterNote"></small></div>
 </div>
-<small class="muted">Ukuran tinggi foto BEFORE dan AFTER. Kedua foto dicetak berdampingan.</small>
+<div class="replacement-actions"><button onclick="saveReplacement()">Simpan Laporan</button><button class="secondary" onclick="cancelReplacement()">Batal</button></div>
 </div>
-<div class="field">
-<label>Foto Component Lama (BEFORE)</label>
-<input id="rBefore" type="file" accept="image/*">
-<img id="rBeforePreview" class="photo-preview" hidden>
-<small class="muted" id="rBeforeNote"></small>
-</div>
-<div class="field">
-<label>Foto Component Baru (AFTER)</label>
-<input id="rAfter" type="file" accept="image/*">
-<img id="rAfterPreview" class="photo-preview" hidden>
-<small class="muted" id="rAfterNote"></small>
-</div>
-</div>
-<div class="replacement-actions">
-<button onclick="saveReplacement()">Simpan Laporan</button>
-<button class="secondary" onclick="cancelReplacement()">Batal</button>
-</div>
-</div>
-
 <div id="replacementList"></div>
 </section>
 
-<div class="notice">
-Backlog, Unit, dan History menggunakan Supabase.
-Replacement Report beserta foto disimpan lokal di HP menggunakan IndexedDB.
-Lakukan Backup JSON secara berkala agar data Replacement tidak hilang jika data browser terhapus.
-</div>
+<div class="notice">Backlog, Unit, dan History menggunakan Supabase. Replacement Report beserta foto disimpan lokal di HP menggunakan IndexedDB. Lakukan Backup JSON secara berkala agar data Replacement tidak hilang jika data browser terhapus.</div>
 <p class="muted" style="text-align:center">PLANT MAINTENANCE · SITE SMBR</p>
 </main>
 
 <div class="modal" id="modal">
 <div class="dialog">
-<h3 id="modalTitle"></h3>
-<div id="modalBody"></div>
-<div class="foot">
-<button class="secondary" onclick="closeModal()">Batal</button>
-<button id="saveBtn" onclick="saveModal()">Simpan</button>
-</div>
+<h3 id="modalTitle"></h3><div id="modalBody"></div>
+<div class="foot"><button class="secondary" onclick="closeModal()">Batal</button><button id="saveBtn" onclick="saveModal()">Simpan</button></div>
 </div>
 </div>
 
@@ -480,91 +262,54 @@ const SUPABASE_URL='https://gpcjoqdhdmlbfuaekbuy.supabase.co';
 const SUPABASE_KEY='sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-
-const today=()=>{
-const d=new Date();
-return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-};
-
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let data={units:[],backlogs:[],history:[]};
 let user=null,role='user',selected=null,mode='new',editId=null;
-let replacements=[];
-let replacementEditId=null;
-let replacementOldPhotos={before:'',after:''};
-let localDB=null;
-
+let replacements=[],replacementEditId=null,replacementOldPhotos={before:'',after:''},localDB=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
 const statusName=s=>({open:'Open',in_progress:'In Progress',waiting_parts:'Waiting Parts',completed:'Completed',cancelled:'Cancelled'}[s]||s||'-');
 const admin=()=>role==='admin';
-
-function permissions(){
-document.querySelectorAll('.admin').forEach(x=>x.classList.toggle('hidden',!admin()));
-}
+function permissions(){document.querySelectorAll('.admin').forEach(x=>x.classList.toggle('hidden',!admin()))}
 
 /* DATABASE LOKAL INDEXEDDB */
 function openLocalDB(){
 return new Promise((resolve,reject)=>{
-if(!('indexedDB' in window))return reject(new Error('Browser tidak mendukung IndexedDB.'));
+if(!('indexedDB'in window))return reject(new Error('Browser tidak mendukung IndexedDB.'));
 const req=indexedDB.open('SMBR_PLANT_MAINTENANCE',1);
-req.onupgradeneeded=()=>{
-const d=req.result;
-if(!d.objectStoreNames.contains('replacements')){
-d.createObjectStore('replacements',{keyPath:'id'});
-}
-};
-req.onsuccess=()=>{
-localDB=req.result;
-resolve(localDB);
-};
+req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('replacements'))d.createObjectStore('replacements',{keyPath:'id'})};
+req.onsuccess=()=>{localDB=req.result;resolve(localDB)};
 req.onerror=()=>reject(req.error||new Error('Gagal membuka database lokal.'));
 });
 }
-
 function localRequest(store,action,value){
 return new Promise((resolve,reject)=>{
 if(!localDB)return reject(new Error('Database lokal belum siap.'));
-const tx=localDB.transaction(store,'readwrite');
-const objectStore=tx.objectStore(store);
+const tx=localDB.transaction(store,'readwrite'),objectStore=tx.objectStore(store);
 let req;
 if(action==='getAll')req=objectStore.getAll();
 else if(action==='get')req=objectStore.get(value);
 else if(action==='delete')req=objectStore.delete(value);
 else if(action==='clear')req=objectStore.clear();
 else req=objectStore.put(value);
-req.onsuccess=()=>resolve(req.result);
-req.onerror=()=>reject(req.error);
+req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });
 }
-
 const localGetAll=()=>localRequest('replacements','getAll');
 const localPut=item=>localRequest('replacements','put',item);
 const localDelete=id=>localRequest('replacements','delete',id);
 const localClear=()=>localRequest('replacements','clear');
-
 async function loadReplacements(){
 replacements=await localGetAll();
 replacements.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 }
-
-/* PINDAHKAN DATA REPLACEMENT LAMA DARI LOCALSTORAGE */
 async function migrateOldReplacementData(){
 try{
-const old=localStorage.getItem('smbr_replacements');
-if(!old)return;
-const list=JSON.parse(old);
-if(!Array.isArray(list))return;
-for(const item of list){
-if(item&&item.id){
-const exists=await localRequest('replacements','get',item.id);
-if(!exists)await localPut(item);
-}
-}
+const old=localStorage.getItem('smbr_replacements');if(!old)return;
+const list=JSON.parse(old);if(!Array.isArray(list))return;
+for(const item of list){if(item&&item.id){const exists=await localRequest('replacements','get',item.id);if(!exists)await localPut(item)}}
 localStorage.removeItem('smbr_replacements');
-}catch(e){
-console.warn('Migrasi data Replacement:',e);
-alert('Data Replacement lama belum berhasil dipindahkan. Jangan hapus data browser. Coba muat ulang aplikasi.');
-}
+}catch(e){console.warn('Migrasi data Replacement:',e);alert('Data Replacement lama belum berhasil dipindahkan. Jangan hapus data browser. Coba muat ulang aplikasi.')}
 }
 
 /* LOGIN SUPABASE */
@@ -573,41 +318,24 @@ $('loginMsg').textContent='Mengalihkan ke Google...';
 const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
 if(error)$('loginMsg').textContent=error.message;
 }
-
-async function logout(){
-await db.auth.signOut();
-location.reload();
-}
-
+async function logout(){await db.auth.signOut();location.reload()}
 async function init(){
 $('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-try{
-await openLocalDB();
-await migrateOldReplacementData();
-await loadReplacements();
-}catch(e){
-alert('Database lokal gagal dibuka: '+e.message);
-return;
-}
+try{await openLocalDB();await migrateOldReplacementData();await loadReplacements()}
+catch(e){alert('Database lokal gagal dibuka: '+e.message);return}
 const{data:{session},error}=await db.auth.getSession();
-if(error){$('loginMsg').textContent=error.message;return;}
+if(error){$('loginMsg').textContent=error.message;return}
 if(session)await accept(session);
-db.auth.onAuthStateChange((ev,s)=>{
-setTimeout(()=>s?accept(s):$('login').classList.remove('hidden'),0);
-});
+db.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>s?accept(s):$('login').classList.remove('hidden'),0)});
 }
-
 async function accept(session){
 user=session.user;
 const{data:p,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).maybeSingle();
-if(error){$('loginMsg').textContent='Profil gagal dibaca: '+error.message;return;}
+if(error){$('loginMsg').textContent='Profil gagal dibaca: '+error.message;return}
 role=p?.role==='admin'?'admin':'user';
 $('userInfo').textContent=(p?.full_name||user.email)+' · '+role;
-$('login').classList.add('hidden');
-permissions();
-await refresh();
+$('login').classList.add('hidden');permissions();await refresh();
 }
-
 async function refresh(){
 try{
 const[u,b,h]=await Promise.all([
@@ -615,112 +343,43 @@ db.from('pm_units').select('*').order('code'),
 db.from('pm_backlogs').select('*').order('reported_on',{ascending:false}),
 db.from('pm_history').select('*').order('completed_on',{ascending:false})
 ]);
-if(u.error)throw u.error;
-if(b.error)throw b.error;
-if(h.error)throw h.error;
+if(u.error)throw u.error;if(b.error)throw b.error;if(h.error)throw h.error;
 data.units=(u.data||[]).map(x=>({id:x.id,code:x.code,name:x.name,model:x.model,active:x.active}));
 data.backlogs=(b.data||[]).map(x=>({id:x.id,code:x.code,unitId:x.unit_id,title:x.title,desc:x.description,priority:x.priority,status:x.status,reported:x.reported_on,pic:x.assignee}));
-data.history=h.data||[];
-render();
-}catch(e){
-alert('Supabase: '+e.message);
+data.history=h.data||[];render();
+}catch(e){alert('Supabase: '+e.message)}
 }
-}
-
 function unitProgress(id){
 const a=data.backlogs.filter(b=>b.unitId===id&&b.status!=='cancelled');
-return{
-total:a.length,
-completed:a.filter(b=>b.status==='completed').length,
-inProgress:a.filter(b=>b.status==='in_progress').length,
-waiting:a.filter(b=>b.status==='waiting_parts').length,
-open:a.filter(b=>b.status==='open').length
-};
+return{total:a.length,completed:a.filter(b=>b.status==='completed').length,inProgress:a.filter(b=>b.status==='in_progress').length,waiting:a.filter(b=>b.status==='waiting_parts').length,open:a.filter(b=>b.status==='open').length};
 }
-
 function render(){
 let active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status));
 $('sUnits').textContent=data.units.filter(u=>u.active).length;
-$('sBacklogs').textContent=active.length;
-$('sReplacement').textContent=replacements.length;
+$('sBacklogs').textContent=active.length;$('sReplacement').textContent=replacements.length;
 $('sDone').textContent=data.history.filter(h=>(h.completed_on||'').slice(0,7)===today().slice(0,7)).length;
-$('unitList').hidden=!!selected;
-$('unitDetail').hidden=!selected;
-
+$('unitList').hidden=!!selected;$('unitDetail').hidden=!selected;
 if(!selected){
 $('unitCards').innerHTML=data.units.filter(u=>u.active).map(u=>{
-const p=unitProgress(u.id);
-const percent=p.total?Math.round(p.completed/p.total*100):0;
-return `<button class="unit" onclick="openUnit('${esc(u.id)}')">
-<strong>${esc(u.code)}</strong>${esc(u.name||'')}
-<div class="unit-progress">
-<div class="row"><span>PROGRES PENYELESAIAN</span><b>${percent}%</b></div>
-<div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
-<div class="progress-details">
-<div class="progress-item"><span>Total Backlog</span><b>${p.total}</b></div>
-<div class="progress-item"><span>Selesai</span><b>${p.completed}</b></div>
-<div class="progress-item"><span>Dalam Proses</span><b>${p.inProgress}</b></div>
-<div class="progress-item"><span>Open / Waiting</span><b>${p.open+p.waiting}</b></div>
-</div></div></button>`;
+const p=unitProgress(u.id),percent=p.total?Math.round(p.completed/p.total*100):0;
+return `<button class="unit" onclick="openUnit('${esc(u.id)}')"><strong>${esc(u.code)}</strong>${esc(u.name||'')}<div class="unit-progress"><div class="row"><span>PROGRES PENYELESAIAN</span><b>${percent}%</b></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="progress-details"><div class="progress-item"><span>Total Backlog</span><b>${p.total}</b></div><div class="progress-item"><span>Selesai</span><b>${p.completed}</b></div><div class="progress-item"><span>Dalam Proses</span><b>${p.inProgress}</b></div><div class="progress-item"><span>Open / Waiting</span><b>${p.open+p.waiting}</b></div></div></div></button>`;
 }).join('')||'<p class="muted">Belum ada unit RFU.</p>';
 }else{
-let u=data.units.find(x=>x.id===selected);
-$('unitTitle').textContent=u?.code||'Unit';
-let q=($('q').value||'').toLowerCase();
-let pf=$('pf').value;
-let sf=$('sf').value;
-let arr=data.backlogs.filter(b=>
-b.unitId===selected&&
-(!q||[b.code,b.title,b.desc].join(' ').toLowerCase().includes(q))&&
-(!pf||b.priority===pf)&&
-(!sf||b.status===sf)
-);
+let u=data.units.find(x=>x.id===selected);$('unitTitle').textContent=u?.code||'Unit';
+let q=($('q').value||'').toLowerCase(),pf=$('pf').value,sf=$('sf').value;
+let arr=data.backlogs.filter(b=>b.unitId===selected&&(!q||[b.code,b.title,b.desc].join(' ').toLowerCase().includes(q))&&(!pf||b.priority===pf)&&(!sf||b.status===sf));
 $('backlogCards').innerHTML=arr.map(b=>`
-<article class="card">
-<div class="row">
-<div><div class="code">${esc(b.code)}</div><b>${esc(b.title)}</b></div>
-<span class="pill ${String(b.priority).toLowerCase()}">${esc(b.priority)}</span>
-</div>
-<p class="muted">${esc(b.desc||'-')}</p>
-<span class="pill">${esc(statusName(b.status))}</span>
-<span class="pill">${dateFmt(b.reported)}</span>
-<p class="muted">PIC: ${esc(b.pic||'-')}</p>
-<div class="actions">
-<button class="secondary small" onclick="editBacklog('${esc(b.id)}')">Edit</button>
+<article class="card"><div class="row"><div><div class="code">${esc(b.code)}</div><b>${esc(b.title)}</b></div><span class="pill ${String(b.priority).toLowerCase()}">${esc(b.priority)}</span></div>
+<p class="muted">${esc(b.desc||'-')}</p><span class="pill">${esc(statusName(b.status))}</span><span class="pill">${dateFmt(b.reported)}</span><p class="muted">PIC: ${esc(b.pic||'-')}</p>
+<div class="actions"><button class="secondary small" onclick="editBacklog('${esc(b.id)}')">Edit</button>
 ${!['completed','cancelled'].includes(b.status)?`<button class="small" onclick="complete('${esc(b.id)}')">Selesaikan</button>`:''}
-${admin()?`<button class="danger small" onclick="removeBacklog('${esc(b.id)}')">Hapus</button>`:''}
-</div>
-</article>`).join('')||'<p class="muted">Tidak ada backlog sesuai filter.</p>';
+${admin()?`<button class="danger small" onclick="removeBacklog('${esc(b.id)}')">Hapus</button>`:''}</div></article>`).join('')||'<p class="muted">Tidak ada backlog sesuai filter.</p>';
 }
-
 $('historyRows').innerHTML=data.history.map(h=>`
-<tr>
-<td>${dateFmt(h.completed_on)}</td>
-<td>${esc(h.code)}</td>
-<td>${esc(h.unit_code)}</td>
-<td>${esc(h.title)}</td>
-<td>${esc(h.repair)}</td>
-<td>${h.k3?'Ya':'-'}</td>
-<td>${h.lotto?'Ya':'-'}</td>
-<td>${admin()?`<button class="danger small" onclick="removeHistory('${esc(h.id)}')">Hapus</button>`:'-'}</td>
-</tr>`).join('')||'<tr><td colspan="8">Belum ada History Perbaikan.</td></tr>';
-
-$('unitRows').innerHTML=data.units.map(u=>`
-<tr>
-<td>${esc(u.code)}</td><td>${esc(u.name)}</td><td>${esc(u.model)}</td>
-<td>${u.active?'RFU':'Non-RFU'}</td>
-<td>${admin()?`<button class="secondary small" onclick="editUnit('${esc(u.id)}')">Edit</button> <button class="danger small" onclick="removeUnit('${esc(u.id)}')">Hapus</button>`:'-'}</td>
-</tr>`).join('');
+<tr><td>${dateFmt(h.completed_on)}</td><td>${esc(h.code)}</td><td>${esc(h.unit_code)}</td><td>${esc(h.title)}</td><td>${esc(h.repair)}</td><td>${h.k3?'Ya':'-'}</td><td>${h.lotto?'Ya':'-'}</td><td>${admin()?`<button class="danger small" onclick="removeHistory('${esc(h.id)}')">Hapus</button>`:'-'}</td></tr>`).join('')||'<tr><td colspan="8">Belum ada History Perbaikan.</td></tr>';
+$('unitRows').innerHTML=data.units.map(u=>`<tr><td>${esc(u.code)}</td><td>${esc(u.name)}</td><td>${esc(u.model)}</td><td>${u.active?'RFU':'Non-RFU'}</td><td>${admin()?`<button class="secondary small" onclick="editUnit('${esc(u.id)}')">Edit</button> <button class="danger small" onclick="removeUnit('${esc(u.id)}')">Hapus</button>`:'-'}</td></tr>`).join('');
 }
-
-function openUnit(id){
-selected=id;
-$('q').value='';
-$('pf').value='';
-$('sf').value='';
-render();
-}
-
+function openUnit(id){selected=id;$('q').value='';$('pf').value='';$('sf').value='';render()}
 function tab(t){
 selected=null;
 ['backlogs','history','units','replacement'].forEach(x=>{
@@ -731,30 +390,18 @@ if(btn)btn.classList.toggle('active',x===t);
 if(t==='backlogs')render();
 if(t==='replacement')renderReplacements();
 }
-
 function modal(title,html){
-$('modalTitle').textContent=title;
-$('modalBody').innerHTML=html;
-$('modal').classList.add('show');
+$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show');
 }
-
 function closeModal(){
-$('modal').classList.remove('show');
-$('saveBtn').onclick=saveModal;
-mode='new';
-editId=null;
+$('modal').classList.remove('show');$('saveBtn').onclick=saveModal;mode='new';editId=null;
 }
-
 function options(id){
-return data.units.filter(u=>u.active).map(u=>
-`<option value="${esc(u.id)}" ${u.id===id?'selected':''}>${esc(u.code)} — ${esc(u.name)}</option>`
-).join('');
+return data.units.filter(u=>u.active).map(u=>`<option value="${esc(u.id)}" ${u.id===id?'selected':''}>${esc(u.code)} — ${esc(u.name)}</option>`).join('');
 }
-
 function newBacklog(){
 if(!data.units.some(u=>u.active))return alert('Belum ada unit RFU. Hubungi Admin.');
-mode='new';editId=null;
-let u=data.units.find(x=>x.id===selected)||data.units.find(x=>x.active);
+mode='new';editId=null;let u=data.units.find(x=>x.id===selected)||data.units.find(x=>x.active);
 modal('Input Temuan Backlog',`
 <div class="form">
 <div class="field"><label>Unit</label><select id="fUnit">${options(u.id)}</select></div>
@@ -764,20 +411,16 @@ modal('Input Temuan Backlog',`
 <div class="field"><label>Prioritas</label><select id="fPriority"><option>P1</option><option selected>P2</option><option>P3</option></select></div>
 <div class="field"><label>Status</label><select id="fStatus"><option value="open">Open</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting Parts</option></select></div>
 <div class="field"><label>Tanggal</label><input id="fDate" type="date" value="${today()}"></div>
-<div class="field"><label>PIC / Mekanik</label><input id="fPic"></div>
-</div>`);
+<div class="field"><label>PIC / Mekanik</label><input id="fPic"></div></div>`);
 }
-
 function genCode(uid){
 let u=data.units.find(x=>x.id===uid);
 let prefix='BL-'+String(u?.code||'UNIT').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-';
 let nums=data.backlogs.filter(b=>String(b.code).startsWith(prefix)).map(b=>+b.code.slice(prefix.length)).filter(Number.isFinite);
 return prefix+String(Math.max(0,...nums)+1).padStart(3,'0');
 }
-
 function editBacklog(id){
-let b=data.backlogs.find(x=>x.id===id);
-if(!b)return;
+let b=data.backlogs.find(x=>x.id===id);if(!b)return;
 mode='edit';editId=id;
 modal('Edit Backlog',`
 <div class="form">
@@ -788,33 +431,18 @@ modal('Edit Backlog',`
 <div class="field"><label>Prioritas</label><select id="fPriority">${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`).join('')}</select></div>
 <div class="field"><label>Status</label><select id="fStatus">${['open','in_progress','waiting_parts','completed','cancelled'].map(x=>`<option value="${x}" ${b.status===x?'selected':''}>${statusName(x)}</option>`).join('')}</select></div>
 <div class="field"><label>Tanggal</label><input id="fDate" type="date" value="${esc(b.reported)}"></div>
-<div class="field"><label>PIC</label><input id="fPic" value="${esc(b.pic)}"></div>
-</div>`);
+<div class="field"><label>PIC</label><input id="fPic" value="${esc(b.pic)}"></div></div>`);
 }
-
 async function saveModal(){
-let uid=$('fUnit').value;
-let title=$('fTitle').value.trim();
-let code=$('fCode').value.trim()||genCode(uid);
+let uid=$('fUnit').value,title=$('fTitle').value.trim(),code=$('fCode').value.trim()||genCode(uid);
 if(!title)return alert('Judul temuan wajib diisi.');
 if(data.backlogs.some(b=>b.code.toLowerCase()===code.toLowerCase()&&b.id!==editId))return alert('Kode backlog sudah digunakan.');
-let p={
-unit_id:uid,code,title,description:$('fDesc').value,
-priority:$('fPriority').value,status:$('fStatus').value,
-reported_on:$('fDate').value||today(),assignee:$('fPic').value,
-updated_at:new Date().toISOString()
-};
-let r=mode==='edit'
-?await db.from('pm_backlogs').update(p).eq('id',editId)
-:await db.from('pm_backlogs').insert(p);
-if(r.error)return alert(r.error.message);
-closeModal();
-await refresh();
+let p={unit_id:uid,code,title,description:$('fDesc').value,priority:$('fPriority').value,status:$('fStatus').value,reported_on:$('fDate').value||today(),assignee:$('fPic').value,updated_at:new Date().toISOString()};
+let r=mode==='edit'?await db.from('pm_backlogs').update(p).eq('id',editId):await db.from('pm_backlogs').insert(p);
+if(r.error)return alert(r.error.message);closeModal();await refresh();
 }
-
 function complete(id){
-let b=data.backlogs.find(x=>x.id===id);
-editId=id;mode='complete';
+let b=data.backlogs.find(x=>x.id===id);editId=id;mode='complete';
 modal('Konfirmasi Perbaikan Selesai',`
 <p>${esc(b.title)}</p>
 <div class="field"><label>Tindakan perbaikan *</label><textarea id="repair" rows="3"></textarea></div>
@@ -822,76 +450,41 @@ modal('Konfirmasi Perbaikan Selesai',`
 <p><label><input id="lotto" type="checkbox" style="width:auto"> Verifikasi LOTTO</label></p>`);
 $('saveBtn').onclick=saveComplete;
 }
-
 async function saveComplete(){
-let b=data.backlogs.find(x=>x.id===editId);
-let u=data.units.find(x=>x.id===b.unitId);
-let repair=$('repair').value.trim();
+let b=data.backlogs.find(x=>x.id===editId),u=data.units.find(x=>x.id===b.unitId),repair=$('repair').value.trim();
 if(!repair)return alert('Isi tindakan perbaikan.');
 let a=await db.from('pm_backlogs').update({status:'completed',updated_at:new Date().toISOString()}).eq('id',b.id);
 if(a.error)return alert(a.error.message);
-let h=await db.from('pm_history').insert({
-backlog_id:b.id,code:b.code,unit_code:u.code,title:b.title,repair,
-k3:$('k3').checked,lotto:$('lotto').checked,completed_on:today()
-});
-if(h.error){
-await db.from('pm_backlogs').update({status:b.status}).eq('id',b.id);
-return alert(h.error.message);
+let h=await db.from('pm_history').insert({backlog_id:b.id,code:b.code,unit_code:u.code,title:b.title,repair,k3:$('k3').checked,lotto:$('lotto').checked,completed_on:today()});
+if(h.error){await db.from('pm_backlogs').update({status:b.status}).eq('id',b.id);return alert(h.error.message)}
+closeModal();await refresh();
 }
-closeModal();
-await refresh();
-}
-
 async function removeBacklog(id){
 if(!admin()||!confirm('Hapus backlog secara permanen?'))return;
 let{error}=await db.from('pm_backlogs').delete().eq('id',id);
 if(error)alert(error.message);else await refresh();
 }
-
 async function removeHistory(id){
 if(!admin()||!confirm('Hapus History Perbaikan ini?'))return;
 let{error}=await db.from('pm_history').delete().eq('id',id);
 if(error)alert(error.message);else await refresh();
 }
-
 function addUnit(){
-if(!admin())return;
-mode='unitNew';editId=null;
-modal('Tambah Unit',`
-<div class="form">
-<div class="field"><label>Kode Unit</label><input id="ucode" placeholder="SM 19"></div>
-<div class="field"><label>Nama Unit</label><input id="uname"></div>
-<div class="field full"><label>Model</label><input id="umodel"></div>
-</div>`);
+if(!admin())return;mode='unitNew';editId=null;
+modal('Tambah Unit',`<div class="form"><div class="field"><label>Kode Unit</label><input id="ucode" placeholder="SM 19"></div><div class="field"><label>Nama Unit</label><input id="uname"></div><div class="field full"><label>Model</label><input id="umodel"></div></div>`);
 $('saveBtn').onclick=saveUnit;
 }
-
 function editUnit(id){
-if(!admin())return;
-let u=data.units.find(x=>x.id===id);
-mode='unitEdit';editId=id;
-modal('Edit Unit',`
-<div class="form">
-<div class="field"><label>Kode</label><input id="ucode" value="${esc(u.code)}"></div>
-<div class="field"><label>Nama</label><input id="uname" value="${esc(u.name)}"></div>
-<div class="field full"><label>Model</label><input id="umodel" value="${esc(u.model)}"></div>
-</div>`);
+if(!admin())return;let u=data.units.find(x=>x.id===id);mode='unitEdit';editId=id;
+modal('Edit Unit',`<div class="form"><div class="field"><label>Kode</label><input id="ucode" value="${esc(u.code)}"></div><div class="field"><label>Nama</label><input id="uname" value="${esc(u.name)}"></div><div class="field full"><label>Model</label><input id="umodel" value="${esc(u.model)}"></div></div>`);
 $('saveBtn').onclick=saveUnit;
 }
-
 async function saveUnit(){
-let code=$('ucode').value.trim();
-let name=$('uname').value.trim();
-let model=$('umodel').value.trim();
+let code=$('ucode').value.trim(),name=$('uname').value.trim(),model=$('umodel').value.trim();
 if(!code||!name)return alert('Kode dan nama wajib diisi.');
-let r=mode==='unitNew'
-?await db.from('pm_units').insert({code,name,model,active:true})
-:await db.from('pm_units').update({code,name,model}).eq('id',editId);
-if(r.error)return alert(r.error.message);
-closeModal();
-await refresh();
+let r=mode==='unitNew'?await db.from('pm_units').insert({code,name,model,active:true}):await db.from('pm_units').update({code,name,model}).eq('id',editId);
+if(r.error)return alert(r.error.message);closeModal();await refresh();
 }
-
 async function removeUnit(id){
 if(!admin())return;
 if(data.backlogs.some(b=>b.unitId===id))return alert('Unit masih memiliki backlog.');
@@ -899,324 +492,209 @@ if(!confirm('Hapus unit?'))return;
 let{error}=await db.from('pm_units').delete().eq('id',id);
 if(error)alert(error.message);else await refresh();
 }
-
 function csv(rows,name){
 let s='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
-let a=document.createElement('a');
-let u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));
-a.href=u;a.download=name;a.click();
-setTimeout(()=>URL.revokeObjectURL(u),1500);
+let a=document.createElement('a'),u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));
+a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
 }
-
 function exportCSV(){
-csv([
-['Kode','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],
-...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code,b.title,b.desc,b.priority,statusName(b.status),b.reported,b.pic])
-],'laporan_backlog_smbr.csv');
+csv([['Kode','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code,b.title,b.desc,b.priority,statusName(b.status),b.reported,b.pic])],'laporan_backlog_smbr.csv');
 }
-
 function exportHistory(){
-csv([
-['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],
-...data.history.map(h=>[h.completed_on,h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])
-],'history_perbaikan_smbr.csv');
+csv([['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],...data.history.map(h=>[h.completed_on,h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])],'history_perbaikan_smbr.csv');
 }
 
-function printReport(){
-let el=$('printArea');
+/* CETAK BACKLOG DENGAN LOGO PERUSAHAAN */
+async function printReport(){
+const el=$('printArea');
 el.hidden=false;
-el.innerHTML='<h1>PLANT MAINTENANCE · SITE SMBR</h1><h2>LAPORAN BACKLOG PER UNIT</h2>'+
-data.units.map(u=>{
-let bs=data.backlogs.filter(b=>b.unitId===u.id);
-return `<section style="break-inside:avoid">
-<h2>${esc(u.code)} — ${esc(u.name)}</h2><p>Model: ${esc(u.model)}</p>
-${bs.map(b=>`<div style="border:1px solid #aaa;padding:10px;margin:8px">
-<b>${esc(b.code)} · ${esc(b.title)}</b><p>${esc(b.desc)}</p>
+el.innerHTML=`
+<div class="print-company-header">
+<img src="assets/logo_pt_psp.png" alt="Logo Perusahaan">
+<div>
+<h1>PLANT MAINTENANCE</h1>
+<p>SITE SMBR</p>
+<p>LAPORAN BACKLOG PER UNIT</p>
+</div>
+</div>
+${data.units.map(u=>{
+const bs=data.backlogs.filter(b=>b.unitId===u.id);
+return `<section style="break-inside:avoid;margin-bottom:18px">
+<h2>${esc(u.code)} — ${esc(u.name)}</h2>
+<p>Model: ${esc(u.model||'-')}</p>
+${bs.map(b=>`<div style="border:1px solid #aaa;padding:10px;margin:8px 0;break-inside:avoid">
+<b>${esc(b.code)} · ${esc(b.title)}</b>
+<p>${esc(b.desc||'-')}</p>
 <p>${esc(b.priority)} · ${esc(statusName(b.status))} · ${dateFmt(b.reported)}</p>
 </div>`).join('')}
 </section>`;
-}).join('');
-window.onafterprint=()=>{el.hidden=true;el.innerHTML='';};
+}).join('')}`;
+await waitForImages(el);
+window.onafterprint=()=>{el.hidden=true;el.innerHTML=''};
 window.print();
 }
-
 function printHistory(){
-let el=$('printArea');
-if(!data.history.length)return alert('Belum ada History.');
+let el=$('printArea');if(!data.history.length)return alert('Belum ada History.');
 el.hidden=false;
-el.innerHTML=`
-<h1>PLANT MAINTENANCE · SITE SMBR</h1><h2>HISTORY PERBAIKAN</h2>
+el.innerHTML=`<h1>PLANT MAINTENANCE · SITE SMBR</h1><h2>HISTORY PERBAIKAN</h2>
 <table style="width:100%;border-collapse:collapse">
 <tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th></tr>
 ${data.history.map(h=>`<tr>${[dateFmt(h.completed_on),h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'].map(x=>`<td style="border:1px solid #777;padding:6px">${esc(x)}</td>`).join('')}</tr>`).join('')}
 </table>`;
-window.onafterprint=()=>{el.hidden=true;el.innerHTML='';};
-window.print();
+window.onafterprint=()=>{el.hidden=true;el.innerHTML=''};window.print();
 }
 
-/* BACKUP: DATA SUPABASE + REPLACEMENT LOKAL DAN FOTO */
+/* BACKUP DATA SUPABASE + REPLACEMENT LOKAL */
 async function backup(){
 if(!admin())return;
 try{
 await loadReplacements();
-const payload={
-app:'PLANT MAINTENANCE SITE SMBR',
-version:2,
-exportedAt:new Date().toISOString(),
-units:data.units,
-backlogs:data.backlogs,
-history:data.history,
-replacements:replacements
-};
-const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-const url=URL.createObjectURL(blob);
-const a=document.createElement('a');
-a.href=url;
-a.download='backup_plant_maintenance_smbr.json';
-a.click();
-setTimeout(()=>URL.revokeObjectURL(url),3000);
+const payload={app:'PLANT MAINTENANCE SITE SMBR',version:2,exportedAt:new Date().toISOString(),units:data.units,backlogs:data.backlogs,history:data.history,replacements};
+const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='backup_plant_maintenance_smbr.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
 alert('Backup berhasil dibuat. File berisi data Replacement dan foto yang tersimpan di HP.');
-}catch(e){
-alert('Backup gagal: '+e.message);
+}catch(e){alert('Backup gagal: '+e.message)}
 }
-}
-
 async function restore(e){
-if(!admin())return;
-let f=e.target.files[0];
-if(!f)return;
+if(!admin())return;let f=e.target.files[0];if(!f)return;
 try{
 let x=JSON.parse(await f.text());
 if(!Array.isArray(x.units)||!Array.isArray(x.backlogs))throw Error('Format backup tidak sesuai.');
 if(!confirm('Gabungkan data unit, backlog, history, dan Replacement dari backup?'))return;
-
-/* RESTORE DATA SUPABASE */
 for(let u of x.units){
-let r=await db.from('pm_units').upsert({
-code:u.code,name:u.name,model:u.model||'',active:u.active!==false
-},{onConflict:'code'});
+let r=await db.from('pm_units').upsert({code:u.code,name:u.name,model:u.model||'',active:u.active!==false},{onConflict:'code'});
 if(r.error)throw r.error;
 }
-let{data:us,error}=await db.from('pm_units').select('id,code');
-if(error)throw error;
+let{data:us,error}=await db.from('pm_units').select('id,code');if(error)throw error;
 let map=Object.fromEntries(us.map(u=>[u.code,u.id]));
-
 for(let b of x.backlogs){
-let c=x.units.find(u=>u.id===b.unitId)?.code;
-if(!map[c])continue;
-let r=await db.from('pm_backlogs').upsert({
-code:b.code,unit_id:map[c],title:b.title,description:b.desc||'',
-priority:b.priority||'P2',status:b.status||'open',
-reported_on:b.reported||today(),assignee:b.pic||''
-},{onConflict:'code'});
+let c=x.units.find(u=>u.id===b.unitId)?.code;if(!map[c])continue;
+let r=await db.from('pm_backlogs').upsert({code:b.code,unit_id:map[c],title:b.title,description:b.desc||'',priority:b.priority||'P2',status:b.status||'open',reported_on:b.reported||today(),assignee:b.pic||''},{onConflict:'code'});
 if(r.error)throw r.error;
 }
-
-/* RESTORE HISTORY */
 if(Array.isArray(x.history)){
 for(const h of x.history){
-const r=await db.from('pm_history').upsert({
-backlog_id:h.backlog_id||null,
-code:h.code,unit_code:h.unit_code,title:h.title,
-repair:h.repair||'',k3:!!h.k3,lotto:!!h.lotto,
-completed_on:h.completed_on||today()
-},{onConflict:'id'});
-if(r.error){
-console.warn('History tidak dapat dipulihkan:',r.error.message);
+const r=await db.from('pm_history').upsert({backlog_id:h.backlog_id||null,code:h.code,unit_code:h.unit_code,title:h.title,repair:h.repair||'',k3:!!h.k3,lotto:!!h.lotto,completed_on:h.completed_on||today()},{onConflict:'id'});
+if(r.error)console.warn('History tidak dapat dipulihkan:',r.error.message);
 }
 }
-}
-
-/* RESTORE REPLACEMENT KE INDEXEDDB HP */
 if(Array.isArray(x.replacements)){
-for(const item of x.replacements){
-if(item&&item.id)await localPut(item);
-}
+for(const item of x.replacements){if(item&&item.id)await localPut(item)}
 await loadReplacements();
 }
 alert('Restore selesai. Data Replacement dan foto sudah dimasukkan ke penyimpanan HP.');
 await refresh();
-}catch(err){
-alert('Restore gagal: '+err.message);
-}finally{
-e.target.value='';
-}
+}catch(err){alert('Restore gagal: '+err.message)}
+finally{e.target.value=''}
 }
 
-/* REPLACEMENT REPORT - SEMUA LOKAL */
+/* REPLACEMENT REPORT */
 function updatePhotoSize(){
 const size=Math.max(70,Math.min(220,Number($('rPhotoSize').value)||125));
 $('rPhotoSizeValue').textContent=size+' px';
-['rBeforePreview','rAfterPreview'].forEach(id=>{
-$(id).style.height=size+'px';
-});
+['rBeforePreview','rAfterPreview'].forEach(id=>$(id).style.height=size+'px');
 }
-
 function clearReplacementForm(){
 const fields=['rDate','rUnit','rHMUnit','rJob','rOldInfo','rLife','rReason','rHM','rNewInfo','rStart'];
-fields.forEach(id=>$(id).value='');
-$('rDate').value=today();
-$('rPhotoSize').value=125;
-updatePhotoSize();
+fields.forEach(id=>$(id).value='');$('rDate').value=today();
+$('rPhotoSize').value=125;updatePhotoSize();
 ['rBefore','rAfter'].forEach(id=>$(id).value='');
-['rBeforePreview','rAfterPreview'].forEach(id=>{
-$(id).hidden=true;
-$(id).removeAttribute('src');
-});
-$('rBeforeNote').textContent='';
-$('rAfterNote').textContent='';
+['rBeforePreview','rAfterPreview'].forEach(id=>{$(id).hidden=true;$(id).removeAttribute('src')});
+$('rBeforeNote').textContent='';$('rAfterNote').textContent='';
 replacementOldPhotos={before:'',after:''};
 }
-
 function newReplacement(){
-replacementEditId=null;
-clearReplacementForm();
+replacementEditId=null;clearReplacementForm();
 $('replacementFormTitle').textContent='Form Replacement Report';
-$('replacementForm').hidden=false;
-$('replacementForm').scrollIntoView({behavior:'smooth'});
+$('replacementForm').hidden=false;$('replacementForm').scrollIntoView({behavior:'smooth'});
 }
-
 function cancelReplacement(){
-$('replacementForm').hidden=true;
-replacementEditId=null;
-replacementOldPhotos={before:'',after:''};
+$('replacementForm').hidden=true;replacementEditId=null;replacementOldPhotos={before:'',after:''};
 }
-
 function readPhoto(file){
 return new Promise((resolve,reject)=>{
 if(!file)return resolve('');
 if(!file.type.startsWith('image/'))return reject(new Error('File harus berupa gambar.'));
 if(file.size>3*1024*1024)return reject(new Error('Ukuran foto maksimal 3 MB per foto.'));
-const reader=new FileReader();
-reader.onload=()=>resolve(reader.result);
-reader.onerror=()=>reject(new Error('Gagal membaca foto.'));
+const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Gagal membaca foto.'));
 reader.readAsDataURL(file);
 });
 }
-
 function previewReplacement(inputId,previewId){
 $(inputId).addEventListener('change',async()=>{
-const file=$(inputId).files[0];
-const preview=$(previewId);
+const file=$(inputId).files[0],preview=$(previewId);
 if(!file){
-if(inputId==='rBefore'&&replacementOldPhotos.before){
-preview.src=replacementOldPhotos.before;preview.hidden=false;
-}else if(inputId==='rAfter'&&replacementOldPhotos.after){
-preview.src=replacementOldPhotos.after;preview.hidden=false;
-}else preview.hidden=true;
+if(inputId==='rBefore'&&replacementOldPhotos.before){preview.src=replacementOldPhotos.before;preview.hidden=false}
+else if(inputId==='rAfter'&&replacementOldPhotos.after){preview.src=replacementOldPhotos.after;preview.hidden=false}
+else preview.hidden=true;
 return;
 }
-try{
-preview.src=await readPhoto(file);
-preview.hidden=false;
-updatePhotoSize();
-}catch(e){
-alert(e.message);
-$(inputId).value='';
-preview.hidden=true;
-}
+try{preview.src=await readPhoto(file);preview.hidden=false;updatePhotoSize()}
+catch(e){alert(e.message);$(inputId).value='';preview.hidden=true}
 });
 }
 previewReplacement('rBefore','rBeforePreview');
 previewReplacement('rAfter','rAfterPreview');
 
 async function editReplacement(id){
-const r=replacements.find(x=>x.id===id);
-if(!r)return;
-replacementEditId=id;
-replacementOldPhotos={before:r.before||'',after:r.after||''};
-$('rDate').value=r.date||today();
-$('rUnit').value=r.unit||'';
-$('rHMUnit').value=r.hmUnit||'';
-$('rJob').value=r.job||'';
-$('rOldInfo').value=r.oldInfo||'';
-$('rLife').value=r.life||'';
-$('rReason').value=r.reason||'';
-$('rHM').value=r.hm||'';
-$('rNewInfo').value=r.newInfo||'';
-$('rStart').value=r.start||'';
-$('rPhotoSize').value=r.photoSize||125;
-updatePhotoSize();
-
-$('rBefore').value='';
-$('rAfter').value='';
-$('rBeforePreview').src=r.before||'';
-$('rBeforePreview').hidden=!r.before;
-$('rAfterPreview').src=r.after||'';
-$('rAfterPreview').hidden=!r.after;
+const r=replacements.find(x=>x.id===id);if(!r)return;
+replacementEditId=id;replacementOldPhotos={before:r.before||'',after:r.after||''};
+$('rDate').value=r.date||today();$('rUnit').value=r.unit||'';
+$('rHMUnit').value=r.hmUnit||'';$('rJob').value=r.job||'';
+$('rOldInfo').value=r.oldInfo||'';$('rLife').value=r.life||'';
+$('rReason').value=r.reason||'';$('rHM').value=r.hm||'';
+$('rNewInfo').value=r.newInfo||'';$('rStart').value=r.start||'';
+$('rPhotoSize').value=r.photoSize||125;updatePhotoSize();
+$('rBefore').value='';$('rAfter').value='';
+$('rBeforePreview').src=r.before||'';$('rBeforePreview').hidden=!r.before;
+$('rAfterPreview').src=r.after||'';$('rAfterPreview').hidden=!r.after;
 $('rBeforeNote').textContent=r.before?'Foto lama tetap digunakan jika tidak diganti.':'Belum ada foto.';
 $('rAfterNote').textContent=r.after?'Foto lama tetap digunakan jika tidak diganti.':'Belum ada foto.';
-
 $('replacementFormTitle').textContent='Edit Replacement Report';
-$('replacementForm').hidden=false;
-$('replacementForm').scrollIntoView({behavior:'smooth'});
+$('replacementForm').hidden=false;$('replacementForm').scrollIntoView({behavior:'smooth'});
 }
-
 async function saveReplacement(){
-const required=[
-['rDate','Tanggal'],['rUnit','No. Unit'],
-['rHMUnit','HM Unit'],['rJob','Item Pekerjaan']
-];
-for(const [id,label] of required){
-if(!$(id).value.trim())return alert(label+' wajib diisi.');
-}
+const required=[['rDate','Tanggal'],['rUnit','No. Unit'],['rHMUnit','HM Unit'],['rJob','Item Pekerjaan']];
+for(const[id,label]of required){if(!$(id).value.trim())return alert(label+' wajib diisi.')}
 try{
-const newBefore=await readPhoto($('rBefore').files[0]);
-const newAfter=await readPhoto($('rAfter').files[0]);
+const newBefore=await readPhoto($('rBefore').files[0]),newAfter=await readPhoto($('rAfter').files[0]);
 const existing=replacements.find(x=>x.id===replacementEditId);
 const record={
-id:replacementEditId||'REP-'+Date.now(),
-date:$('rDate').value,
-unit:$('rUnit').value.trim(),
-hmUnit:$('rHMUnit').value.trim(),
-job:$('rJob').value.trim(),
-oldInfo:$('rOldInfo').value.trim(),
-life:$('rLife').value.trim(),
-reason:$('rReason').value.trim(),
-hm:$('rHM').value.trim(),
-newInfo:$('rNewInfo').value.trim(),
-start:$('rStart').value.trim(),
+id:replacementEditId||'REP-'+Date.now(),date:$('rDate').value,unit:$('rUnit').value.trim(),
+hmUnit:$('rHMUnit').value.trim(),job:$('rJob').value.trim(),
+oldInfo:$('rOldInfo').value.trim(),life:$('rLife').value.trim(),
+reason:$('rReason').value.trim(),hm:$('rHM').value.trim(),
+newInfo:$('rNewInfo').value.trim(),start:$('rStart').value.trim(),
 photoSize:Number($('rPhotoSize').value)||125,
-before:newBefore||replacementOldPhotos.before||'',
-after:newAfter||replacementOldPhotos.after||'',
-createdAt:existing?.createdAt||new Date().toISOString(),
-updatedAt:new Date().toISOString()
+before:newBefore||replacementOldPhotos.before||'',after:newAfter||replacementOldPhotos.after||'',
+createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()
 };
-await localPut(record);
-await loadReplacements();
+await localPut(record);await loadReplacements();
 alert('Replacement Report berhasil disimpan di HP.');
-cancelReplacement();
-renderReplacements();
-render();
-}catch(e){
-alert('Gagal menyimpan: '+e.message);
+cancelReplacement();renderReplacements();render();
+}catch(e){alert('Gagal menyimpan: '+e.message)}
 }
-}
-
 async function changeReplacementSize(id,value){
-const r=replacements.find(x=>x.id===id);
-if(!r)return;
-r.photoSize=Math.max(70,Math.min(220,Number(value)||125));
-r.updatedAt=new Date().toISOString();
-try{
-await localPut(r);
-const out=$('sizeValue-'+id);
-if(out)out.textContent=r.photoSize+' px';
-}catch(e){
-alert('Gagal menyimpan ukuran foto: '+e.message);
-}
+const r=replacements.find(x=>x.id===id);if(!r)return;
+r.photoSize=Math.max(70,Math.min(220,Number(value)||125));r.updatedAt=new Date().toISOString();
+try{await localPut(r);const out=$('sizeValue-'+id);if(out)out.textContent=r.photoSize+' px'}
+catch(e){alert('Gagal menyimpan ukuran foto: '+e.message)}
 }
 
+/* TEMPLATE REPLACEMENT DENGAN LOGO */
 function replacementHTML(r){
 const size=Math.max(70,Math.min(220,Number(r.photoSize)||125));
-const photo=(src,label)=>{
-return `<div class="report-photo">
-<h3>${label}</h3>
-${src?`<img src="${src}" alt="${label}">`:`<div class="report-photo-empty">Foto belum tersedia</div>`}
-</div>`;
-};
+const photo=(src,label)=>`<div class="report-photo"><h3>${label}</h3>${src?`<img src="${src}" alt="${label}">`:`<div class="report-photo-empty">Foto belum tersedia</div>`}</div>`;
 return `
 <article class="report-page" style="--photo-height:${size}px">
+<div class="report-company-header">
+<img src="assets/logo_pt_psp.png" alt="Logo Perusahaan">
+<div>
+<h2>PLANT MAINTENANCE</h2>
+<p>SITE SMBR · BATURAJA</p>
+<p>COMPONENT REPLACEMENT REPORT</p>
+</div>
+</div>
 <h2 style="text-align:center">REPLACEMENT REPORT</h2>
 <h3 style="text-align:center;margin:2px 0">SITE BATURAJA</h3>
 <hr>
@@ -1233,125 +711,70 @@ return `
 <div class="report-line"><b>Info Comp:</b> ${esc(r.newInfo||'-')}</div>
 <div class="report-line"><b>Comp Hours Start:</b> ${esc(r.start||'-')}</div>
 <h3>C. DOKUMENTASI FOTO</h3>
-<div class="report-photo-grid">
-${photo(r.before,'COMPONENT LAMA — BEFORE')}
-${photo(r.after,'COMPONENT BARU — AFTER')}
-</div>
+<div class="report-photo-grid">${photo(r.before,'COMPONENT LAMA — BEFORE')}${photo(r.after,'COMPONENT BARU — AFTER')}</div>
 <hr>
 <p style="text-align:center;font-size:9px">PLANT MAINTENANCE · SITE BATURAJA</p>
 </article>`;
 }
-
 function renderReplacements(){
 $('sReplacement').textContent=replacements.length;
 $('replacementList').innerHTML=replacements.map(r=>`
 <div class="replacement-card">
-<div class="row">
-<div><span class="code">${esc(r.id)}</span><h3>${esc(r.unit)} — ${esc(r.job)}</h3></div>
-<span class="pill">Replacement</span>
-</div>
+<div class="row"><div><span class="code">${esc(r.id)}</span><h3>${esc(r.unit)} — ${esc(r.job)}</h3></div><span class="pill">Replacement</span></div>
 <p><b>Tanggal:</b> ${esc(dateFmt(r.date))}</p>
 <p><b>HM Unit:</b> ${esc(r.hmUnit)}</p>
 <p><b>Component lama:</b> ${esc(r.oldInfo||'-')}</p>
 <p><b>Component baru:</b> ${esc(r.newInfo||'-')}</p>
-<div class="saved-size">
-<label>Atur ukuran foto laporan: <b id="sizeValue-${esc(r.id)}">${Number(r.photoSize)||125} px</b></label>
-<input type="range" min="70" max="220" step="10" value="${Number(r.photoSize)||125}"
-onchange="changeReplacementSize('${esc(r.id)}',this.value)">
-<small class="muted">BEFORE dan AFTER akan berubah dengan ukuran yang sama.</small>
-</div>
+<div class="saved-size"><label>Atur ukuran foto laporan: <b id="sizeValue-${esc(r.id)}">${Number(r.photoSize)||125} px</b></label>
+<input type="range" min="70" max="220" step="10" value="${Number(r.photoSize)||125}" onchange="changeReplacementSize('${esc(r.id)}',this.value)">
+<small class="muted">BEFORE dan AFTER akan berubah dengan ukuran yang sama.</small></div>
 <div class="replacement-actions">
 <button class="small" onclick="printReplacementReport('${esc(r.id)}')">Cetak / PDF</button>
 <button class="secondary small" onclick="saveReplacementJPG('${esc(r.id)}')">Simpan JPG</button>
 <button class="secondary small" onclick="editReplacement('${esc(r.id)}')">Edit Laporan</button>
 <button class="secondary small" onclick="shareReplacement('${esc(r.id)}')">Bagikan</button>
 <button class="danger small" onclick="deleteReplacement('${esc(r.id)}')">Hapus</button>
-</div>
-</div>`).join('')||'<p class="muted">Belum ada laporan Replacement.</p>';
+</div></div>`).join('')||'<p class="muted">Belum ada laporan Replacement.</p>';
 }
-
 function waitForImages(root){
 const images=[...root.querySelectorAll('img')];
 return Promise.all(images.map(img=>{
-if(img.complete)return Promise.resolve();
-return new Promise(resolve=>{
-img.onload=resolve;
-img.onerror=resolve;
-});
+if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve});
 }));
 }
-
 async function printReplacementReport(id){
-const r=replacements.find(x=>x.id===id);
-if(!r)return;
-const el=$('printArea');
-el.hidden=false;
-el.innerHTML=replacementHTML(r);
+const r=replacements.find(x=>x.id===id);if(!r)return;
+const el=$('printArea');el.hidden=false;el.innerHTML=replacementHTML(r);
 await waitForImages(el);
-window.onafterprint=()=>{
-el.hidden=true;
-el.innerHTML='';
-};
+window.onafterprint=()=>{el.hidden=true;el.innerHTML=''};
 window.print();
 }
-
 async function saveReplacementJPG(id){
-const r=replacements.find(x=>x.id===id);
-if(!r)return;
+const r=replacements.find(x=>x.id===id);if(!r)return;
 if(!window.html2canvas)return alert('Library JPG belum termuat. Periksa koneksi internet.');
-const el=$('printArea');
-el.hidden=false;
-el.innerHTML=replacementHTML(r);
+const el=$('printArea');el.hidden=false;el.innerHTML=replacementHTML(r);
 try{
-const page=el.querySelector('.report-page');
-await waitForImages(page);
-const canvas=await html2canvas(page,{
-scale:2,backgroundColor:'#ffffff',useCORS:true
-});
+const page=el.querySelector('.report-page');await waitForImages(page);
+const canvas=await html2canvas(page,{scale:2,backgroundColor:'#ffffff',useCORS:true});
 const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
 if(!blob)throw new Error('Gagal membuat JPG.');
-const url=URL.createObjectURL(blob);
-const link=document.createElement('a');
-link.href=url;
-link.download='Replacement-'+r.unit.replace(/\s+/g,'-')+'.jpg';
-link.click();
+const url=URL.createObjectURL(blob),link=document.createElement('a');
+link.href=url;link.download='Replacement-'+r.unit.replace(/\s+/g,'-')+'.jpg';link.click();
 setTimeout(()=>URL.revokeObjectURL(url),2000);
-}catch(e){
-alert('Gagal membuat JPG: '+e.message);
-}finally{
-el.hidden=true;
-el.innerHTML='';
+}catch(e){alert('Gagal membuat JPG: '+e.message)}
+finally{el.hidden=true;el.innerHTML=''}
 }
-}
-
 async function shareReplacement(id){
-const r=replacements.find(x=>x.id===id);
-if(!r)return;
-const text=
-'REPLACEMENT REPORT SITE BATURAJA\n'+
-'Tanggal: '+r.date+'\n'+
-'Unit: '+r.unit+'\n'+
-'HM Unit: '+r.hmUnit+'\n'+
-'Pekerjaan: '+r.job+'\n'+
-'Component lama: '+r.oldInfo+'\n'+
-'Component baru: '+r.newInfo;
+const r=replacements.find(x=>x.id===id);if(!r)return;
+const text='REPLACEMENT REPORT SITE BATURAJA\n'+'Tanggal: '+r.date+'\n'+'Unit: '+r.unit+'\n'+'HM Unit: '+r.hmUnit+'\n'+'Pekerjaan: '+r.job+'\n'+'Component lama: '+r.oldInfo+'\n'+'Component baru: '+r.newInfo;
 if(!navigator.share)return alert('Fitur berbagi tidak tersedia di browser ini.');
-try{
-await navigator.share({title:'Replacement Report SITE BATURAJA',text});
-}catch(e){}
+try{await navigator.share({title:'Replacement Report SITE BATURAJA',text})}catch(e){}
 }
-
 async function deleteReplacement(id){
 if(!confirm('Hapus laporan Replacement ini beserta foto BEFORE dan AFTER?'))return;
-try{
-await localDelete(id);
-await loadReplacements();
-renderReplacements();
-render();
-alert('Laporan Replacement dihapus dari penyimpanan HP.');
-}catch(e){
-alert('Gagal menghapus: '+e.message);
-}
+try{await localDelete(id);await loadReplacements();renderReplacements();render();alert('Laporan Replacement dihapus dari penyimpanan HP.')}
+catch(e){alert('Gagal menghapus: '+e.message)}
 }
 
 /* MULAI APLIKASI */
