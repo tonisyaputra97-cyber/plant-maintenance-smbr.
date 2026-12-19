@@ -129,24 +129,42 @@ background:#17263b;border:1px solid #394d68;border-radius:20px
 .loginbox button{width:100%;margin-top:15px}
 .notice{margin-top:22px;padding:14px;background:#352d18;color:#ffe6a0;border-radius:10px;font-size:12px}
 .photo-preview{
-width:100%;max-height:220px;object-fit:contain;
+width:100%;height:125px;object-fit:contain;
 background:#0a1120;border:1px dashed var(--line);border-radius:9px;margin-top:8px
 }
 .replacement-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.photo-size-control{
+display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+background:#0d1b2d;padding:12px;border-radius:9px
+}
+.photo-size-control input{flex:1;min-width:130px;padding:0}
+.photo-size-control output{color:var(--yellow);font-weight:bold;min-width:55px}
 
-/* LAYOUT LAPORAN CETAK */
+/* LAPORAN REPLACEMENT RINGKAS */
 .report-page{
-background:white;color:#111;padding:25px;
-font:13px/1.5 Arial,sans-serif;width:100%;
+--photo-height:125px;
+background:#fff;color:#111;padding:16px;
+font:10px/1.35 Arial,sans-serif;width:100%;
 }
 .report-page h2,.report-page h3{color:#111}
-.report-page h2{font-size:21px}
-.report-page h3{font-size:15px;margin:18px 0 8px}
-.report-line{border-bottom:1px solid #ccc;padding:8px 0}
-.report-photo{margin-top:15px;break-inside:avoid;page-break-inside:avoid}
+.report-page h2{font-size:16px;margin:2px 0}
+.report-page h3{font-size:11px;margin:8px 0 4px}
+.report-line{border-bottom:1px solid #ccc;padding:4px 0}
+.report-photo-grid{
+display:grid;grid-template-columns:1fr 1fr;gap:10px;
+align-items:start;margin-top:7px
+}
+.report-photo{
+margin:0;min-width:0;break-inside:avoid;page-break-inside:avoid
+}
+.report-photo h3{font-size:10px;margin:4px 0}
 .report-photo img{
-display:block;width:100%;height:210px;object-fit:contain;
-border:1px solid #bbb;margin-top:8px
+display:block;width:100%;height:var(--photo-height);
+object-fit:contain;border:1px solid #bbb;margin-top:4px
+}
+.report-photo-empty{
+height:var(--photo-height);border:1px dashed #aaa;
+display:grid;place-items:center;color:#777;font-size:10px
 }
 #printArea{background:white;color:#111}
 @media(max-width:850px){
@@ -166,11 +184,14 @@ main{padding:20px 3%}
 .field.full{grid-column:auto}
 .panel{padding:14px}
 .filters input,.filters select{max-width:100%;flex:1 1 100%}
+.report-page{padding:12px}
+.report-photo-grid{gap:6px}
 }
 @media print{
 body>*:not(#printArea){display:none!important}
 #printArea{display:block!important;position:absolute;left:0;top:0;width:100%}
-.report-page{page-break-after:always;break-after:page;min-height:260mm}
+.report-page{page-break-after:always;break-after:page;min-height:0}
+.report-photo-grid{grid-template-columns:1fr 1fr}
 @page{size:A4 portrait;margin:12mm}
 }
 </style>
@@ -283,7 +304,7 @@ body>*:not(#printArea){display:none!important}
 </div>
 </section>
 
-<!-- REPLACEMENT REPORT SITE BATURAJA -->
+<!-- REPLACEMENT REPORT -->
 <section class="panel" id="replacementView" hidden>
 <div class="row">
 <div>
@@ -317,9 +338,7 @@ body>*:not(#printArea){display:none!important}
 <input id="rJob" placeholder="Replace Cylinder Steering P3">
 </div>
 
-<div class="field full">
-<h3>A. DATA COMPONENT YANG DIGANTI</h3>
-</div>
+<div class="field full"><h3>A. DATA COMPONENT YANG DIGANTI</h3></div>
 
 <div class="field">
 <label>Info Comp</label>
@@ -341,9 +360,7 @@ body>*:not(#printArea){display:none!important}
 <input id="rHM" placeholder="14319">
 </div>
 
-<div class="field full">
-<h3>B. DATA COMPONENT PENGGANTI</h3>
-</div>
+<div class="field full"><h3>B. DATA COMPONENT PENGGANTI</h3></div>
 
 <div class="field">
 <label>Info Comp</label>
@@ -355,8 +372,15 @@ body>*:not(#printArea){display:none!important}
 <input id="rStart" placeholder="0">
 </div>
 
+<div class="field full"><h3>C. DOKUMENTASI FOTO</h3></div>
+
 <div class="field full">
-<h3>C. DOKUMENTASI FOTO</h3>
+<label>Ukuran Foto pada Laporan</label>
+<div class="photo-size-control">
+<input id="rPhotoSize" type="range" min="70" max="220" step="10" value="125" oninput="updatePhotoSize()">
+<output id="rPhotoSizeValue">125 px</output>
+</div>
+<small class="muted">Geser untuk mengatur tinggi tampilan foto BEFORE dan AFTER pada laporan.</small>
 </div>
 
 <div class="field full">
@@ -384,7 +408,7 @@ body>*:not(#printArea){display:none!important}
 
 <div class="notice">
 Data Backlog, Unit, dan History menggunakan Supabase.
-Data Replacement Report pada tahap ini masih tersimpan sementara di browser HP.
+Data Replacement Report masih tersimpan di browser HP.
 Data Replacement belum tersinkron ke perangkat lain.
 </div>
 
@@ -502,7 +526,6 @@ if(!selected){
 $('unitCards').innerHTML=data.units.filter(u=>u.active).map(u=>{
 const p=unitProgress(u.id);
 const percent=p.total?Math.round(p.completed/p.total*100):0;
-
 return `<button class="unit" onclick="openUnit('${esc(u.id)}')">
 <strong>${esc(u.code)}</strong>${esc(u.name||'')}
 <div class="unit-progress">
@@ -515,22 +538,18 @@ return `<button class="unit" onclick="openUnit('${esc(u.id)}')">
 <div class="progress-item"><span>Open / Waiting</span><b>${p.open+p.waiting}</b></div>
 </div></div></button>`;
 }).join('')||'<p class="muted">Belum ada unit RFU.</p>';
-
 }else{
 let u=data.units.find(x=>x.id===selected);
 $('unitTitle').textContent=u?.code||'Unit';
-
 let q=($('q').value||'').toLowerCase();
 let pf=$('pf').value;
 let sf=$('sf').value;
-
 let arr=data.backlogs.filter(b=>
 b.unitId===selected&&
 (!q||[b.code,b.title,b.desc].join(' ').toLowerCase().includes(q))&&
 (!pf||b.priority===pf)&&
 (!sf||b.status===sf)
 );
-
 $('backlogCards').innerHTML=arr.map(b=>`
 <article class="card">
 <div class="row">
@@ -559,18 +578,14 @@ $('historyRows').innerHTML=data.history.map(h=>`
 <td>${h.k3?'Ya':'-'}</td>
 <td>${h.lotto?'Ya':'-'}</td>
 <td>${admin()?`<button class="danger small" onclick="removeHistory('${esc(h.id)}')">Hapus</button>`:'-'}</td>
-</tr>
-`).join('')||'<tr><td colspan="8">Belum ada History Perbaikan.</td></tr>';
+</tr>`).join('')||'<tr><td colspan="8">Belum ada History Perbaikan.</td></tr>';
 
 $('unitRows').innerHTML=data.units.map(u=>`
 <tr>
-<td>${esc(u.code)}</td>
-<td>${esc(u.name)}</td>
-<td>${esc(u.model)}</td>
+<td>${esc(u.code)}</td><td>${esc(u.name)}</td><td>${esc(u.model)}</td>
 <td>${u.active?'RFU':'Non-RFU'}</td>
 <td>${admin()?`<button class="secondary small" onclick="editUnit('${esc(u.id)}')">Edit</button> <button class="danger small" onclick="removeUnit('${esc(u.id)}')">Hapus</button>`:'-'}</td>
-</tr>
-`).join('');
+</tr>`).join('');
 }
 
 function openUnit(id){
@@ -583,13 +598,11 @@ render();
 
 function tab(t){
 selected=null;
-
 ['backlogs','history','units','replacement'].forEach(x=>{
 $(x+'View').hidden=x!==t;
 const btn=$('t'+x[0].toUpperCase()+x.slice(1));
 if(btn)btn.classList.toggle('active',x===t);
 });
-
 if(t==='backlogs')render();
 if(t==='replacement')renderReplacements();
 }
@@ -615,12 +628,8 @@ return data.units.filter(u=>u.active).map(u=>
 
 function newBacklog(){
 if(!data.units.some(u=>u.active))return alert('Belum ada unit RFU. Hubungi Admin.');
-
-mode='new';
-editId=null;
-
+mode='new';editId=null;
 let u=data.units.find(x=>x.id===selected)||data.units.find(x=>x.active);
-
 modal('Input Temuan Backlog',`
 <div class="form">
 <div class="field"><label>Unit</label><select id="fUnit">${options(u.id)}</select></div>
@@ -644,10 +653,7 @@ return prefix+String(Math.max(0,...nums)+1).padStart(3,'0');
 function editBacklog(id){
 let b=data.backlogs.find(x=>x.id===id);
 if(!b)return;
-
-mode='edit';
-editId=id;
-
+mode='edit';editId=id;
 modal('Edit Backlog',`
 <div class="form">
 <div class="field"><label>Unit</label><select id="fUnit">${options(b.unitId)}</select></div>
@@ -665,21 +671,17 @@ async function saveModal(){
 let uid=$('fUnit').value;
 let title=$('fTitle').value.trim();
 let code=$('fCode').value.trim()||genCode(uid);
-
 if(!title)return alert('Judul temuan wajib diisi.');
 if(data.backlogs.some(b=>b.code.toLowerCase()===code.toLowerCase()&&b.id!==editId))return alert('Kode backlog sudah digunakan.');
-
 let p={
 unit_id:uid,code,title,description:$('fDesc').value,
 priority:$('fPriority').value,status:$('fStatus').value,
 reported_on:$('fDate').value||today(),assignee:$('fPic').value,
 updated_at:new Date().toISOString()
 };
-
 let r=mode==='edit'
 ?await db.from('pm_backlogs').update(p).eq('id',editId)
 :await db.from('pm_backlogs').insert(p);
-
 if(r.error)return alert(r.error.message);
 closeModal();
 await refresh();
@@ -687,16 +689,12 @@ await refresh();
 
 function complete(id){
 let b=data.backlogs.find(x=>x.id===id);
-editId=id;
-mode='complete';
-
+editId=id;mode='complete';
 modal('Konfirmasi Perbaikan Selesai',`
 <p>${esc(b.title)}</p>
 <div class="field"><label>Tindakan perbaikan *</label><textarea id="repair" rows="3"></textarea></div>
 <p><label><input id="k3" type="checkbox" style="width:auto"> Verifikasi K3</label></p>
-<p><label><input id="lotto" type="checkbox" style="width:auto"> Verifikasi LOTTO</label></p>
-`);
-
+<p><label><input id="lotto" type="checkbox" style="width:auto"> Verifikasi LOTTO</label></p>`);
 $('saveBtn').onclick=saveComplete;
 }
 
@@ -704,26 +702,17 @@ async function saveComplete(){
 let b=data.backlogs.find(x=>x.id===editId);
 let u=data.units.find(x=>x.id===b.unitId);
 let repair=$('repair').value.trim();
-
 if(!repair)return alert('Isi tindakan perbaikan.');
-
-let a=await db.from('pm_backlogs').update({
-status:'completed',updated_at:new Date().toISOString()
-}).eq('id',b.id);
-
+let a=await db.from('pm_backlogs').update({status:'completed',updated_at:new Date().toISOString()}).eq('id',b.id);
 if(a.error)return alert(a.error.message);
-
 let h=await db.from('pm_history').insert({
-backlog_id:b.id,code:b.code,unit_code:u.code,
-title:b.title,repair,k3:$('k3').checked,
-lotto:$('lotto').checked,completed_on:today()
+backlog_id:b.id,code:b.code,unit_code:u.code,title:b.title,repair,
+k3:$('k3').checked,lotto:$('lotto').checked,completed_on:today()
 });
-
 if(h.error){
 await db.from('pm_backlogs').update({status:b.status}).eq('id',b.id);
 return alert(h.error.message);
 }
-
 closeModal();
 await refresh();
 }
@@ -731,47 +720,37 @@ await refresh();
 async function removeBacklog(id){
 if(!admin()||!confirm('Hapus backlog secara permanen?'))return;
 let{error}=await db.from('pm_backlogs').delete().eq('id',id);
-if(error)alert(error.message);
-else await refresh();
+if(error)alert(error.message);else await refresh();
 }
 
 async function removeHistory(id){
 if(!admin()||!confirm('Hapus History Perbaikan ini?'))return;
 let{error}=await db.from('pm_history').delete().eq('id',id);
-if(error)alert(error.message);
-else await refresh();
+if(error)alert(error.message);else await refresh();
 }
 
 function addUnit(){
 if(!admin())return;
-
-mode='unitNew';
-editId=null;
-
+mode='unitNew';editId=null;
 modal('Tambah Unit',`
 <div class="form">
 <div class="field"><label>Kode Unit</label><input id="ucode" placeholder="SM 19"></div>
 <div class="field"><label>Nama Unit</label><input id="uname"></div>
 <div class="field full"><label>Model</label><input id="umodel"></div>
 </div>`);
-
 $('saveBtn').onclick=saveUnit;
 }
 
 function editUnit(id){
 if(!admin())return;
-
 let u=data.units.find(x=>x.id===id);
-mode='unitEdit';
-editId=id;
-
+mode='unitEdit';editId=id;
 modal('Edit Unit',`
 <div class="form">
 <div class="field"><label>Kode</label><input id="ucode" value="${esc(u.code)}"></div>
 <div class="field"><label>Nama</label><input id="uname" value="${esc(u.name)}"></div>
 <div class="field full"><label>Model</label><input id="umodel" value="${esc(u.model)}"></div>
 </div>`);
-
 $('saveBtn').onclick=saveUnit;
 }
 
@@ -779,13 +758,10 @@ async function saveUnit(){
 let code=$('ucode').value.trim();
 let name=$('uname').value.trim();
 let model=$('umodel').value.trim();
-
 if(!code||!name)return alert('Kode dan nama wajib diisi.');
-
 let r=mode==='unitNew'
 ?await db.from('pm_units').insert({code,name,model,active:true})
 :await db.from('pm_units').update({code,name,model}).eq('id',editId);
-
 if(r.error)return alert(r.error.message);
 closeModal();
 await refresh();
@@ -795,171 +771,108 @@ async function removeUnit(id){
 if(!admin())return;
 if(data.backlogs.some(b=>b.unitId===id))return alert('Unit masih memiliki backlog.');
 if(!confirm('Hapus unit?'))return;
-
 let{error}=await db.from('pm_units').delete().eq('id',id);
-if(error)alert(error.message);
-else await refresh();
+if(error)alert(error.message);else await refresh();
 }
 
 function csv(rows,name){
 let s='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
 let a=document.createElement('a');
 let u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));
-a.href=u;
-a.download=name;
-a.click();
+a.href=u;a.download=name;a.click();
 URL.revokeObjectURL(u);
 }
 
 function exportCSV(){
 csv([
 ['Kode','Unit','Temuan','Deskripsi','Prioritas','Status','Tanggal','PIC'],
-...data.backlogs.map(b=>[
-b.code,data.units.find(u=>u.id===b.unitId)?.code,
-b.title,b.desc,b.priority,statusName(b.status),b.reported,b.pic
-])
+...data.backlogs.map(b=>[b.code,data.units.find(u=>u.id===b.unitId)?.code,b.title,b.desc,b.priority,statusName(b.status),b.reported,b.pic])
 ],'laporan_backlog_smbr.csv');
 }
 
 function exportHistory(){
 csv([
 ['Tanggal','Kode','Unit','Temuan','Tindakan','K3','LOTTO'],
-...data.history.map(h=>[
-h.completed_on,h.code,h.unit_code,h.title,h.repair,
-h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'
-])
+...data.history.map(h=>[h.completed_on,h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'])
 ],'history_perbaikan_smbr.csv');
 }
 
 function printReport(){
 let el=$('printArea');
 el.hidden=false;
-
 el.innerHTML='<h1>PLANT MAINTENANCE · SITE SMBR</h1><h2>LAPORAN BACKLOG PER UNIT</h2>'+
 data.units.map(u=>{
 let bs=data.backlogs.filter(b=>b.unitId===u.id);
 return `<section style="break-inside:avoid">
-<h2>${esc(u.code)} — ${esc(u.name)}</h2>
-<p>Model: ${esc(u.model)}</p>
-${bs.map(b=>`
-<div style="border:1px solid #aaa;padding:10px;margin:8px">
-<b>${esc(b.code)} · ${esc(b.title)}</b>
-<p>${esc(b.desc)}</p>
+<h2>${esc(u.code)} — ${esc(u.name)}</h2><p>Model: ${esc(u.model)}</p>
+${bs.map(b=>`<div style="border:1px solid #aaa;padding:10px;margin:8px">
+<b>${esc(b.code)} · ${esc(b.title)}</b><p>${esc(b.desc)}</p>
 <p>${esc(b.priority)} · ${esc(statusName(b.status))} · ${dateFmt(b.reported)}</p>
 </div>`).join('')}
 </section>`;
 }).join('');
-
-window.onafterprint=()=>{
-el.hidden=true;
-el.innerHTML='';
-};
+window.onafterprint=()=>{el.hidden=true;el.innerHTML='';};
 window.print();
 }
 
 function printHistory(){
 let el=$('printArea');
 if(!data.history.length)return alert('Belum ada History.');
-
 el.hidden=false;
-
 el.innerHTML=`
-<h1>PLANT MAINTENANCE · SITE SMBR</h1>
-<h2>HISTORY PERBAIKAN</h2>
+<h1>PLANT MAINTENANCE · SITE SMBR</h1><h2>HISTORY PERBAIKAN</h2>
 <table style="width:100%;border-collapse:collapse">
 <tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Temuan</th><th>Tindakan</th><th>K3</th><th>LOTTO</th></tr>
-${data.history.map(h=>`
-<tr>
-${[dateFmt(h.completed_on),h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak']
-.map(x=>`<td style="border:1px solid #777;padding:6px">${esc(x)}</td>`).join('')}
-</tr>`).join('')}
+${data.history.map(h=>`<tr>${[dateFmt(h.completed_on),h.code,h.unit_code,h.title,h.repair,h.k3?'Ya':'Tidak',h.lotto?'Ya':'Tidak'].map(x=>`<td style="border:1px solid #777;padding:6px">${esc(x)}</td>`).join('')}</tr>`).join('')}
 </table>`;
-
-window.onafterprint=()=>{
-el.hidden=true;
-el.innerHTML='';
-};
+window.onafterprint=()=>{el.hidden=true;el.innerHTML='';};
 window.print();
 }
 
 function backup(){
 if(!admin())return;
-
 let a=document.createElement('a');
-let u=URL.createObjectURL(new Blob([
-JSON.stringify({units:data.units,backlogs:data.backlogs,history:data.history},null,2)
-],{type:'application/json'}));
-
-a.href=u;
-a.download='backup_plant_maintenance_smbr.json';
-a.click();
-URL.revokeObjectURL(u);
+let u=URL.createObjectURL(new Blob([JSON.stringify({units:data.units,backlogs:data.backlogs,history:data.history},null,2)],{type:'application/json'}));
+a.href=u;a.download='backup_plant_maintenance_smbr.json';a.click();URL.revokeObjectURL(u);
 }
 
 async function restore(e){
 if(!admin())return;
-
 let f=e.target.files[0];
 if(!f)return;
-
 try{
 let x=JSON.parse(await f.text());
-
-if(!Array.isArray(x.units)||!Array.isArray(x.backlogs))
-throw Error('Format backup tidak sesuai');
-
+if(!Array.isArray(x.units)||!Array.isArray(x.backlogs))throw Error('Format backup tidak sesuai');
 if(!confirm('Gabungkan data unit dan backlog dari backup?'))return;
-
 for(let u of x.units){
-let r=await db.from('pm_units').upsert({
-code:u.code,name:u.name,model:u.model||'',active:u.active!==false
-},{onConflict:'code'});
-
+let r=await db.from('pm_units').upsert({code:u.code,name:u.name,model:u.model||'',active:u.active!==false},{onConflict:'code'});
 if(r.error)throw r.error;
 }
-
 let{data:us,error}=await db.from('pm_units').select('id,code');
 if(error)throw error;
-
 let map=Object.fromEntries(us.map(u=>[u.code,u.id]));
-
 for(let b of x.backlogs){
 let c=x.units.find(u=>u.id===b.unitId)?.code;
 if(!map[c])continue;
-
 let r=await db.from('pm_backlogs').upsert({
-code:b.code,unit_id:map[c],title:b.title,
-description:b.desc||'',priority:b.priority||'P2',
-status:b.status||'open',reported_on:b.reported||today(),
-assignee:b.pic||''
+code:b.code,unit_id:map[c],title:b.title,description:b.desc||'',
+priority:b.priority||'P2',status:b.status||'open',
+reported_on:b.reported||today(),assignee:b.pic||''
 },{onConflict:'code'});
-
 if(r.error)throw r.error;
 }
-
 alert('Restore selesai.');
 await refresh();
-
-}catch(err){
-alert('Restore gagal: '+err.message);
-}finally{
-e.target.value='';
-}
+}catch(err){alert('Restore gagal: '+err.message);}
+finally{e.target.value='';}
 }
 
-/* ==================================================
-   REPLACEMENT REPORT SITE BATURAJA
-   Penyimpanan sementara di browser HP
-================================================== */
-
+/* REPLACEMENT REPORT */
 let replacements=[];
-
 try{
 replacements=JSON.parse(localStorage.getItem('smbr_replacements')||'[]');
 if(!Array.isArray(replacements))replacements=[];
-}catch(e){
-replacements=[];
-}
+}catch(e){replacements=[];}
 
 let replacementEditId=null;
 
@@ -973,26 +886,30 @@ return false;
 }
 }
 
+function updatePhotoSize(){
+const size=Math.max(70,Math.min(220,Number($('rPhotoSize').value)||125));
+$('rPhotoSizeValue').textContent=size+' px';
+['rBeforePreview','rAfterPreview'].forEach(id=>{
+$(id).style.height=size+'px';
+});
+}
+
 function newReplacement(){
 replacementEditId=null;
-
 const fields=[
-'rDate','rUnit','rHMUnit','rJob',
-'rOldInfo','rLife','rReason','rHM',
-'rNewInfo','rStart'
+'rDate','rUnit','rHMUnit','rJob','rOldInfo','rLife',
+'rReason','rHM','rNewInfo','rStart'
 ];
-
 fields.forEach(id=>$(id).value='');
-
 $('rDate').value=today();
+$('rPhotoSize').value=125;
+updatePhotoSize();
 
 ['rBefore','rAfter'].forEach(id=>$(id).value='');
-
 ['rBeforePreview','rAfterPreview'].forEach(id=>{
 $(id).hidden=true;
 $(id).removeAttribute('src');
 });
-
 $('replacementForm').hidden=false;
 $('replacementForm').scrollIntoView({behavior:'smooth'});
 }
@@ -1005,15 +922,8 @@ replacementEditId=null;
 function readPhoto(file){
 return new Promise((resolve,reject)=>{
 if(!file)return resolve('');
-
-if(!file.type.startsWith('image/')){
-return reject(new Error('File harus berupa gambar.'));
-}
-
-if(file.size>3*1024*1024){
-return reject(new Error('Ukuran foto maksimal 3 MB.'));
-}
-
+if(!file.type.startsWith('image/'))return reject(new Error('File harus berupa gambar.'));
+if(file.size>3*1024*1024)return reject(new Error('Ukuran foto maksimal 3 MB.'));
 const reader=new FileReader();
 reader.onload=()=>resolve(reader.result);
 reader.onerror=()=>reject(new Error('Gagal membaca foto.'));
@@ -1025,15 +935,11 @@ function previewReplacement(inputId,previewId){
 $(inputId).addEventListener('change',async()=>{
 const file=$(inputId).files[0];
 const preview=$(previewId);
-
-if(!file){
-preview.hidden=true;
-return;
-}
-
+if(!file){preview.hidden=true;return;}
 try{
 preview.src=await readPhoto(file);
 preview.hidden=false;
+updatePhotoSize();
 }catch(e){
 alert(e.message);
 $(inputId).value='';
@@ -1047,77 +953,56 @@ previewReplacement('rAfter','rAfterPreview');
 
 async function saveReplacement(){
 const required=[
-['rDate','Tanggal'],
-['rUnit','No. Unit'],
-['rHMUnit','HM Unit'],
-['rJob','Item Pekerjaan']
+['rDate','Tanggal'],['rUnit','No. Unit'],
+['rHMUnit','HM Unit'],['rJob','Item Pekerjaan']
 ];
-
 for(const [id,label] of required){
-if(!$(id).value.trim()){
-return alert(label+' wajib diisi.');
+if(!$(id).value.trim())return alert(label+' wajib diisi.');
 }
-}
-
 try{
 const before=await readPhoto($('rBefore').files[0]);
 const after=await readPhoto($('rAfter').files[0]);
-
 const record={
 id:replacementEditId||'REP-'+Date.now(),
 date:$('rDate').value,
 unit:$('rUnit').value.trim(),
 hmUnit:$('rHMUnit').value.trim(),
 job:$('rJob').value.trim(),
-
 oldInfo:$('rOldInfo').value.trim(),
 life:$('rLife').value.trim(),
 reason:$('rReason').value.trim(),
 hm:$('rHM').value.trim(),
-
 newInfo:$('rNewInfo').value.trim(),
 start:$('rStart').value.trim(),
-
-before,
-after,
+photoSize:Number($('rPhotoSize').value)||125,
+before,after,
 createdAt:new Date().toISOString()
 };
-
 const index=replacements.findIndex(x=>x.id===record.id);
-
-if(index>=0){
-replacements[index]=record;
-}else{
-replacements.unshift(record);
-}
-
+if(index>=0)replacements[index]=record;
+else replacements.unshift(record);
 if(!saveReplacementStorage())return;
-
 alert('Replacement Report berhasil disimpan di browser HP.');
 cancelReplacement();
 renderReplacements();
-
 }catch(e){
 alert('Gagal menyimpan: '+e.message);
 }
 }
 
 function replacementHTML(r){
+const size=Math.max(70,Math.min(220,Number(r.photoSize)||125));
 const photo=(src,label)=>{
-return src
-?`<div class="report-photo">
+return `<div class="report-photo">
 <h3>${label}</h3>
-<img src="${src}">
-</div>`
-:`<div class="report-photo"><h3>${label}</h3><p>Foto belum tersedia</p></div>`;
+${src?`<img src="${src}" alt="${label}">`:`<div class="report-photo-empty">Foto belum tersedia</div>`}
+</div>`;
 };
-
 return `
-<article class="report-page">
+<article class="report-page" style="--photo-height:${size}px">
 <h2 style="text-align:center">REPLACEMENT REPORT</h2>
-<h3 style="text-align:center">SITE BATURAJA</h3>
+<h3 style="text-align:center;margin:2px 0">SITE BATURAJA</h3>
 <hr>
-
 <div class="report-line"><b>Tanggal:</b> ${esc(dateFmt(r.date))}</div>
 <div class="report-line"><b>No. Unit:</b> ${esc(r.unit)}</div>
 <div class="report-line"><b>HM Unit:</b> ${esc(r.hmUnit)}</div>
@@ -1134,11 +1019,12 @@ return `
 <div class="report-line"><b>Comp Hours Start:</b> ${esc(r.start||'-')}</div>
 
 <h3>C. DOKUMENTASI FOTO</h3>
+<div class="report-photo-grid">
 ${photo(r.before,'COMPONENT LAMA — BEFORE')}
 ${photo(r.after,'COMPONENT BARU — AFTER')}
-
+</div>
 <hr>
-<p style="text-align:center">PLANT MAINTENANCE · SITE BATURAJA</p>
+<p style="text-align:center;font-size:9px">PLANT MAINTENANCE · SITE BATURAJA</p>
 </article>`;
 }
 
@@ -1146,51 +1032,50 @@ function renderReplacements(){
 $('replacementList').innerHTML=replacements.map(r=>`
 <div class="replacement-card">
 <div class="row">
-<div>
-<span class="code">${esc(r.id)}</span>
-<h3>${esc(r.unit)} — ${esc(r.job)}</h3>
-</div>
+<div><span class="code">${esc(r.id)}</span><h3>${esc(r.unit)} — ${esc(r.job)}</h3></div>
 <span class="pill">Replacement</span>
 </div>
-
 <p><b>Tanggal:</b> ${esc(dateFmt(r.date))}</p>
 <p><b>HM Unit:</b> ${esc(r.hmUnit)}</p>
 <p><b>Component lama:</b> ${esc(r.oldInfo||'-')}</p>
 <p><b>Component baru:</b> ${esc(r.newInfo||'-')}</p>
-
 <div class="replacement-actions">
 <button class="small" onclick="printReplacementReport('${esc(r.id)}')">Cetak / PDF</button>
 <button class="secondary small" onclick="saveReplacementJPG('${esc(r.id)}')">Simpan JPG</button>
 <button class="secondary small" onclick="shareReplacement('${esc(r.id)}')">Bagikan</button>
 ${admin()?`<button class="danger small" onclick="deleteReplacement('${esc(r.id)}')">Hapus</button>`:''}
 </div>
-</div>
-`).join('')||'<p class="muted">Belum ada laporan Replacement.</p>';
+</div>`).join('')||'<p class="muted">Belum ada laporan Replacement.</p>';
+}
+
+function waitForImages(root){
+const images=[...root.querySelectorAll('img')];
+return Promise.all(images.map(img=>{
+if(img.complete)return Promise.resolve();
+return new Promise(resolve=>{
+img.onload=resolve;
+img.onerror=resolve;
+});
+}));
 }
 
 function printReplacementReport(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
-
 const el=$('printArea');
 el.hidden=false;
 el.innerHTML=replacementHTML(r);
-
 window.onafterprint=()=>{
 el.hidden=true;
 el.innerHTML='';
 };
-
 window.print();
 }
 
 async function saveReplacementJPG(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
-
-if(!window.html2canvas){
-return alert('Library JPG belum termuat. Periksa koneksi internet.');
-}
+if(!window.html2canvas)return alert('Library JPG belum termuat. Periksa koneksi internet.');
 
 const el=$('printArea');
 el.hidden=false;
@@ -1198,28 +1083,20 @@ el.innerHTML=replacementHTML(r);
 
 try{
 const page=el.querySelector('.report-page');
-
+await waitForImages(page);
 const canvas=await html2canvas(page,{
 scale:2,
 backgroundColor:'#ffffff',
 useCORS:true
 });
-
-const blob=await new Promise(resolve=>
-canvas.toBlob(resolve,'image/jpeg',0.92)
-);
-
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
 if(!blob)throw new Error('Gagal membuat JPG.');
-
 const url=URL.createObjectURL(blob);
 const link=document.createElement('a');
-
 link.href=url;
 link.download='Replacement-'+r.unit.replace(/\s+/g,'-')+'.jpg';
 link.click();
-
 setTimeout(()=>URL.revokeObjectURL(url),2000);
-
 }catch(e){
 alert('Gagal membuat JPG: '+e.message);
 }finally{
@@ -1231,11 +1108,7 @@ el.innerHTML='';
 async function shareReplacement(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
-
-if(!navigator.share){
-return alert('Fitur berbagi tidak tersedia. Gunakan Simpan JPG.');
-}
-
+if(!navigator.share)return alert('Fitur berbagi tidak tersedia. Gunakan Simpan JPG.');
 try{
 await navigator.share({
 title:'Replacement Report SITE BATURAJA',
@@ -1254,9 +1127,7 @@ text:
 function deleteReplacement(id){
 if(!admin())return alert('Hanya Admin yang dapat menghapus.');
 if(!confirm('Hapus laporan Replacement ini?'))return;
-
 replacements=replacements.filter(x=>x.id!==id);
-
 if(saveReplacementStorage())renderReplacements();
 }
 
