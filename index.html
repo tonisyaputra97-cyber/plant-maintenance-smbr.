@@ -46,17 +46,33 @@ main{max-width:1350px;margin:auto;padding:28px 4% 50px}
 .eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:2px}
 h2{font-size:26px;margin:5px 0}
 h3{margin-top:0}
+
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
 .stat{
+position:relative;overflow:hidden;
 background:linear-gradient(145deg,#1c3049,#121e31);
-border:1px solid var(--line);border-radius:14px;padding:19px;min-height:120px
+border:1px solid var(--line);border-radius:14px;padding:19px;min-height:145px
 }
 .stat[onclick]{cursor:pointer}
 .stat span{color:var(--muted);font-size:12px}
-.stat b{display:block;font-size:34px;color:var(--yellow);margin-top:10px}
+.stat b{display:block;font-size:34px;color:var(--yellow);margin-top:8px}
 .stat:nth-child(2) b{color:var(--blue)}
 .stat:nth-child(3) b{color:var(--green)}
 .stat:nth-child(4) b{color:var(--green)}
+.stat-icon{
+width:46px;height:46px;display:flex;
+align-items:center;justify-content:center;
+border-radius:12px;background:#263b55;margin-bottom:12px
+}
+.stat-icon svg{
+width:27px;height:27px;stroke:currentColor;fill:none;
+stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+}
+.stat-icon.yellow{color:#f5bd24}
+.stat-icon.blue{color:#56a5f5}
+.stat-icon.green{color:#35c78a}
+.stat-icon.orange{color:#ffad55}
+
 .panel{
 background:var(--panel);border:1px solid var(--line);
 border-radius:15px;padding:20px;margin-top:15px
@@ -183,6 +199,8 @@ main{padding:20px 3%}
 .stats{gap:8px}
 .stat{padding:13px}
 .stat b{font-size:27px}
+.stat-icon{width:40px;height:40px}
+.stat-icon svg{width:24px;height:24px}
 .units{grid-template-columns:1fr}
 .form,.replacement-form{grid-template-columns:1fr}
 .field.full{grid-column:auto}
@@ -242,11 +260,56 @@ body>*:not(#printArea){display:none!important}
 </div>
 </div>
 
+<!-- DASHBOARD DENGAN IKON -->
 <div class="stats">
-<div class="stat" onclick="tab('backlogs')"><span>Total Unit RFU</span><b id="sUnits">0</b></div>
-<div class="stat" onclick="tab('backlogs')"><span>Backlog Aktif</span><b id="sBacklogs">0</b></div>
-<div class="stat" onclick="tab('replacement')"><span>Replacement Report</span><b id="sReplacement">0</b></div>
-<div class="stat" onclick="tab('history')"><span>Selesai Bulan Ini</span><b id="sDone">0</b></div>
+
+<div class="stat" onclick="tab('backlogs')">
+<div class="stat-icon yellow">
+<svg viewBox="0 0 24 24">
+<path d="M3 21h18"/>
+<path d="M5 21V7l7-4 7 4v14"/>
+<path d="M9 21v-6h6v6"/>
+<path d="M9 9h.01M15 9h.01"/>
+</svg>
+</div>
+<span>Total Unit RFU</span>
+<b id="sUnits">0</b>
+</div>
+
+<div class="stat" onclick="tab('backlogs')">
+<div class="stat-icon blue">
+<svg viewBox="0 0 24 24">
+<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/>
+</svg>
+</div>
+<span>Backlog Aktif</span>
+<b id="sBacklogs">0</b>
+</div>
+
+<div class="stat" onclick="tab('replacement')">
+<div class="stat-icon green">
+<svg viewBox="0 0 24 24">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+<path d="M14 2v6h6"/>
+<path d="M8 13h8M8 17h8"/>
+<path d="M8 9h2"/>
+</svg>
+</div>
+<span>Replacement Report</span>
+<b id="sReplacement">0</b>
+</div>
+
+<div class="stat" onclick="tab('history')">
+<div class="stat-icon orange">
+<svg viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9"/>
+<path d="m8 12 3 3 5-6"/>
+</svg>
+</div>
+<span>Selesai Bulan Ini</span>
+<b id="sDone">0</b>
+</div>
+
 </div>
 
 <div class="tabs">
@@ -580,10 +643,7 @@ function render(){
 let active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status));
 $('sUnits').textContent=data.units.filter(u=>u.active).length;
 $('sBacklogs').textContent=active.length;
-
-/* KARTU REPLACEMENT REPORT: JUMLAH DARI INDEXEDDB */
 $('sReplacement').textContent=replacements.length;
-
 $('sDone').textContent=data.history.filter(h=>(h.completed_on||'').slice(0,7)===today().slice(0,7)).length;
 $('unitList').hidden=!!selected;
 $('unitDetail').hidden=!selected;
@@ -1128,8 +1188,6 @@ await loadReplacements();
 alert('Replacement Report berhasil disimpan di HP.');
 cancelReplacement();
 renderReplacements();
-
-/* PERBARUI KARTU DASHBOARD SETELAH SIMPAN */
 render();
 }catch(e){
 alert('Gagal menyimpan: '+e.message);
@@ -1186,6 +1244,7 @@ ${photo(r.after,'COMPONENT BARU — AFTER')}
 }
 
 function renderReplacements(){
+$('sReplacement').textContent=replacements.length;
 $('replacementList').innerHTML=replacements.map(r=>`
 <div class="replacement-card">
 <div class="row">
@@ -1289,10 +1348,7 @@ try{
 await localDelete(id);
 await loadReplacements();
 renderReplacements();
-
-/* PERBARUI KARTU DASHBOARD SETELAH HAPUS */
 render();
-
 alert('Laporan Replacement dihapus dari penyimpanan HP.');
 }catch(e){
 alert('Gagal menghapus: '+e.message);
