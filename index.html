@@ -19,11 +19,35 @@ button:hover{filter:brightness(1.1)}
 .danger{background:#51252b;color:#ffdadd}
 .small{font-size:12px;padding:7px 11px}
 .hidden,[hidden]{display:none!important}
+
+/* HEADER */
 header{position:sticky;top:0;z-index:10;background:#0c1727ed;border-bottom:1px solid var(--line);padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand,.actions,.filters,.tabs,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand h1{font-size:15px;margin:0}
+
+/* LOGO DAN JUDUL HEADER */
+.brand{
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:8px;
+margin-left:6px;
+}
+
+.brand h1{
+font-size:15px;
+margin:0;
+white-space:nowrap;
+}
+
 .brand small,.muted{color:var(--muted)}
-.logo{width:72px;height:65px;object-fit:contain}
+
+.logo{
+width:72px;
+height:65px;
+object-fit:contain;
+}
+
+.actions,.filters,.tabs,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
 main{max-width:1350px;margin:auto;padding:28px 4% 50px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 .eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:2px}
@@ -118,16 +142,32 @@ margin:3px 0;color:#333;font-size:11px;
 .report-photo img{display:block;width:100%;height:var(--photo-height);object-fit:contain;border:1px solid #bbb;margin-top:4px}
 .report-photo-empty{height:var(--photo-height);border:1px dashed #aaa;display:grid;place-items:center;color:#777;font-size:10px}
 #printArea{background:white;color:#111}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:550px){
-header{padding:9px 3%}.logo{width:58px;height:58px}.brand h1{font-size:12px}
-main{padding:20px 3%}.stats{gap:8px}.stat{padding:13px}.stat b{font-size:27px}
-.stat-icon{width:40px;height:40px}.stat-icon svg{width:24px;height:24px}
-.units{grid-template-columns:1fr}.form,.replacement-form{grid-template-columns:1fr}
-.field.full{grid-column:auto}.panel{padding:14px}
-.filters input,.filters select{max-width:100%;flex:1 1 100%}
-.report-page{padding:12px}.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
+
+@media(max-width:850px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.units{grid-template-columns:repeat(2,1fr)}
 }
+
+@media(max-width:550px){
+header{padding:9px 3%}
+.logo{width:58px;height:58px}
+.brand{margin-left:6px;gap:8px}
+.brand h1{font-size:12px;white-space:nowrap}
+main{padding:20px 3%}
+.stats{gap:8px}
+.stat{padding:13px}
+.stat b{font-size:27px}
+.stat-icon{width:40px;height:40px}
+.stat-icon svg{width:24px;height:24px}
+.units{grid-template-columns:1fr}
+.form,.replacement-form{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.panel{padding:14px}
+.filters input,.filters select{max-width:100%;flex:1 1 100%}
+.report-page{padding:12px}
+.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
+}
+
 @media print{
 body>*:not(#printArea){display:none!important}
 #printArea{display:block!important;position:absolute;left:0;top:0;width:100%}
@@ -138,7 +178,9 @@ body>*:not(#printArea){display:none!important}
 </style>
 </head>
 <body>
+
 <div id="printArea" hidden></div>
+
 <div class="login" id="login">
 <div class="loginbox">
 <img src="assets/logo_pt_psp.png" alt="Logo PSP">
@@ -148,6 +190,7 @@ body>*:not(#printArea){display:none!important}
 <p id="loginMsg" class="muted"></p>
 </div>
 </div>
+
 <header>
 <div class="brand">
 <img class="logo" src="assets/logo_pt_psp.png" alt="PSP">
@@ -160,6 +203,7 @@ body>*:not(#printArea){display:none!important}
 <button class="secondary small" onclick="logout()">Keluar</button>
 </div>
 </header>
+
 <main>
 <div class="top">
 <div><div class="eyebrow">MAINTENANCE CONTROL CENTER</div><h2>Dashboard Monitoring</h2><div id="today" class="muted"></div></div>
