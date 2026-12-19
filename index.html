@@ -1,298 +1,46 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<title>PLANT MAINTENANCE | SITE SMBR</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>PLANT MAINTENANCE | SITE SMBR</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b1220;--p:#142238;--line:#30445e;--y:#f4c542;--muted:#a8b7c9}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#eef4fb;font:14px Arial}
-.wrap{max-width:1100px;margin:auto;padding:14px}
-.top,.panel,.stat,.unit,.rep{background:var(--p);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px}
-.top,.between,.actions,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}
-.brand img{width:48px;height:48px;object-fit:contain;background:white;border-radius:8px}
-.brand h1{font-size:17px;color:var(--y);margin:0}
-.muted,small{color:var(--muted)}
-button{border:0;border-radius:8px;padding:10px 13px;background:var(--y);font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.secondary{background:#30445e;color:white}
-.danger{background:#71383c;color:white}
-.green{background:#176746;color:white}
-.small{padding:6px 9px;font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat strong{display:block;color:var(--y);font-size:26px;margin-top:8px}
-.tabs{justify-content:flex-start;overflow:auto;margin:12px 0}
-.tab{background:#21334b;color:white;white-space:nowrap}
-.tab.active{background:var(--y);color:#111}
-.hidden{display:none!important}
-.toolbar,.formgrid{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.toolbar input,.toolbar select{width:auto;min-width:145px}
-.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;flex:1;min-width:180px}
-.field label{color:var(--muted);font-size:12px}
-input,select,textarea{background:#091525;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
-textarea{min-height:75px}
-.units{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.unit{margin:0;background:#0e1b2e}
-.unit h3{color:var(--y);margin:0}
-.backlog{background:#091525;border:1px solid var(--line);padding:11px;border-radius:9px;margin-top:9px}
-.tag{background:#344963;border-radius:20px;padding:4px 8px;font-size:11px}
-.p1{background:#77383b}.p2{background:#765d28}.p3{background:#20513e}
-.actions{justify-content:flex-start;margin-top:8px}
-.tablewrap{overflow:auto}
-table{border-collapse:collapse;width:100%;min-width:600px}
-td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--y)}
-.modal,.login{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:12px;z-index:5}
-.modalbox,.loginbox{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:18px;width:min(650px,100%);max-height:94vh;overflow:auto}
-.login{background:#08111f}
-.loginbox{text-align:center;max-width:400px}
-.loginbox img{width:90px;height:90px;object-fit:contain;background:white;border-radius:12px}
-.photo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.photo img{width:100%;height:180px;object-fit:cover;border-radius:8px}
-.caption{text-align:center;color:var(--y);font-weight:bold;font-size:11px;margin-top:5px}
-.notice{background:#382f19;padding:10px;border-radius:8px;color:#ffe7a1}
-.empty{text-align:center;padding:25px;color:var(--muted)}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:1fr}.photo img{height:135px}.wrap{padding:9px}}
-@media print{body{background:white;color:black}.no-print,.top,.tabs,.stats{display:none!important}.panel,.rep,.unit{background:white;color:black;border:0}.photo img{height:260px;object-fit:contain}.caption{color:black}}
-</style>
-</head>
-<body>
-<div id="login" class="login">
-  <div class="loginbox">
-    <img src="assets/logo_pt_psp.png" onerror="this.hidden=true">
-    <h2 style="color:var(--y)">PLANT MAINTENANCE</h2>
-    <p class="muted">SITE SMBR · Backlog Monitoring</p>
-    <button type="button" onclick="loginGoogle()">MASUK DENGAN GOOGLE</button>
-    <p id="loginMsg" class="muted" role="status" aria-live="polite"></p>
-  </div>
-</div>
-
-<main class="wrap">
-<header class="top">
-  <div class="brand"><img src="assets/logo_pt_psp.png" onerror="this.hidden=true"><div><h1>PLANT MAINTENANCE SITE SMBR</h1><small>OPEN-PIT SURFACE MINER & HEAVY EQUIPMENT</small></div></div>
-  <div class="actions"><span id="userInfo" class="muted">Belum login</span><button class="secondary small no-print" onclick="logout()">Keluar</button></div>
-</header>
-<div class="stats">
-  <div class="stat"><small>TOTAL UNIT</small><strong id="sUnits">0</strong></div>
-  <div class="stat"><small>BACKLOG AKTIF</small><strong id="sBacklogs">0</strong></div>
-  <div class="stat"><small>REPLACEMENT REPORT</small><strong id="sReplacements">0</strong></div>
-  <div class="stat"><small>SELESAI BULAN INI</small><strong id="sDone">0</strong></div>
-</div>
-<nav class="tabs no-print">
-  <button class="tab active" onclick="tab('backlogs',this)">Daftar Backlog Unit</button>
-  <button class="tab" onclick="tab('history',this)">History Perbaikan</button>
-  <button class="tab" onclick="tab('units',this)">Kelola Unit</button>
-  <button class="tab" onclick="tab('replacements',this)">Replacement Report</button>
-</nav>
-<section id="view-backlogs" class="panel">
-  <div class="between"><h2>Daftar Backlog per Unit</h2><button onclick="openBacklog()">+ Input Temuan</button></div>
-  <div class="toolbar no-print">
-    <input id="search" placeholder="Cari unit / backlog" oninput="renderBacklogs()">
-    <select id="priority" onchange="renderBacklogs()"><option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option></select>
-    <select id="status" onchange="renderBacklogs()"><option value="">Semua Status</option><option value="open">OPEN</option><option value="in_progress">IN PROGRESS</option><option value="waiting_parts">WAITING PARTS</option><option value="completed">COMPLETED</option><option value="cancelled">CANCELLED</option></select>
-    <button class="secondary" onclick="print()">Cetak / PDF</button>
-  </div>
-  <div id="unitBacklogs" class="units"></div>
-</section>
-<section id="view-history" class="panel hidden">
-  <div class="between"><h2>History Perbaikan</h2><div class="actions no-print"><button class="secondary" onclick="exportHistory()">Export CSV</button><button class="secondary" onclick="print()">Cetak / PDF</button></div></div>
-  <div id="historyList" class="tablewrap"></div>
-</section>
-<section id="view-units" class="panel hidden">
-  <div class="between"><h2>Master Unit</h2><button onclick="openUnit()">+ Tambah Unit</button></div>
-  <div id="unitsList" class="tablewrap"></div>
-</section>
-<section id="view-replacements" class="panel hidden">
-  <div class="between"><h2>Replacement Report</h2><button onclick="openReplacement()">+ Buat Report</button></div>
-  <p class="muted">Dokumentasi komponen lama dan komponen pengganti.</p>
-  <div id="replacementList"></div>
-</section>
-<footer class="muted" style="text-align:center;padding:18px">PLANT MAINTENANCE · SITE SMBR</footer>
-</main>
-
+:root{--bg:#0b1220;--p:#142238;--line:#30445e;--y:#f4c542;--muted:#a8b7c9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4fb;font:14px Arial}.wrap{max-width:1100px;margin:auto;padding:14px}.top,.panel,.stat,.unit,.rep{background:var(--p);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px}.top,.between,.actions,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.brand img{width:48px;height:48px;object-fit:contain;background:white;border-radius:8px}.brand h1{font-size:17px;color:var(--y);margin:0}.muted,small{color:var(--muted)}button{border:0;border-radius:8px;padding:10px 13px;background:var(--y);font-weight:bold;cursor:pointer}.secondary{background:#30445e;color:white}.danger{background:#71383c;color:white}.green{background:#176746;color:white}.small{padding:6px 9px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat strong{display:block;color:var(--y);font-size:26px;margin-top:8px}.tabs{justify-content:flex-start;overflow:auto;margin:12px 0}.tab{background:#21334b;color:white;white-space:nowrap}.tab.active{background:var(--y);color:#111}.hidden{display:none!important}.toolbar,.formgrid{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{width:auto;min-width:145px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;flex:1;min-width:180px}.field label{color:var(--muted);font-size:12px}input,select,textarea{background:#091525;color:white;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}textarea{min-height:75px}.units{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.unit{margin:0;background:#0e1b2e}.unit h3{color:var(--y);margin:0}.backlog{background:#091525;border:1px solid var(--line);padding:11px;border-radius:9px;margin-top:9px}.tag{background:#344963;border-radius:20px;padding:4px 8px;font-size:11px}.p1{background:#77383b}.p2{background:#765d28}.p3{background:#20513e}.actions{justify-content:flex-start;margin-top:8px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:600px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--y)}.modal,.login{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:12px;z-index:5}.modalbox,.loginbox{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:18px;width:min(650px,100%);max-height:94vh;overflow:auto}.login{background:#08111f}.loginbox{text-align:center;max-width:400px}.loginbox img{width:90px;height:90px;object-fit:contain;background:white;border-radius:12px}.photo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.photo img{width:100%;height:180px;object-fit:cover;border-radius:8px}.caption{text-align:center;color:var(--y);font-weight:bold;font-size:11px;margin-top:5px}.notice{background:#382f19;padding:10px;border-radius:8px;color:#ffe7a1}.empty{text-align:center;padding:25px;color:var(--muted)}@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:1fr}.photo img{height:135px}.wrap{padding:9px}}@media print{body{background:white;color:black}.no-print,.top,.tabs,.stats{display:none!important}.panel,.rep,.unit{background:white;color:black;border:0}.photo img{height:260px;object-fit:contain}.caption{color:black}}
+</style></head><body>
+<div id="login" class="login"><div class="loginbox"><img src="assets/logo_pt_psp.png" onerror="this.hidden=true"><h2 style="color:var(--y)">PLANT MAINTENANCE</h2><p class="muted">SITE SMBR · Backlog Monitoring</p><button onclick="loginGoogle()">MASUK DENGAN GOOGLE</button><p id="loginMsg" class="muted"></p></div></div>
+<main class="wrap"><header class="top"><div class="brand"><img src="assets/logo_pt_psp.png" onerror="this.hidden=true"><div><h1>PLANT MAINTENANCE SITE SMBR</h1><small>OPEN-PIT SURFACE MINER & HEAVY EQUIPMENT</small></div></div><div class="actions"><span id="userInfo" class="muted">Belum login</span><button class="secondary small no-print" onclick="logout()">Keluar</button></div></header>
+<div class="stats"><div class="stat"><small>TOTAL UNIT</small><strong id="sUnits">0</strong></div><div class="stat"><small>BACKLOG AKTIF</small><strong id="sBacklogs">0</strong></div><div class="stat"><small>REPLACEMENT REPORT</small><strong id="sReplacements">0</strong></div><div class="stat"><small>SELESAI BULAN INI</small><strong id="sDone">0</strong></div></div>
+<nav class="tabs no-print"><button class="tab active" onclick="tab('backlogs',this)">Daftar Backlog Unit</button><button class="tab" onclick="tab('history',this)">History Perbaikan</button><button class="tab" onclick="tab('units',this)">Kelola Unit</button><button class="tab" onclick="tab('replacements',this)">Replacement Report</button></nav>
+<section id="view-backlogs" class="panel"><div class="between"><h2>Daftar Backlog per Unit</h2><button onclick="openBacklog()">+ Input Temuan</button></div><div class="toolbar no-print"><input id="search" placeholder="Cari unit / backlog" oninput="renderBacklogs()"><select id="priority" onchange="renderBacklogs()"><option value="">Semua Prioritas</option><option>P1</option><option>P2</option><option>P3</option></select><select id="status" onchange="renderBacklogs()"><option value="">Semua Status</option><option value="open">OPEN</option><option value="in_progress">IN PROGRESS</option><option value="waiting_parts">WAITING PARTS</option><option value="completed">COMPLETED</option><option value="cancelled">CANCELLED</option></select><button class="secondary" onclick="print()">Cetak / PDF</button></div><div id="unitBacklogs" class="units"></div></section>
+<section id="view-history" class="panel hidden"><div class="between"><h2>History Perbaikan</h2><div class="actions no-print"><button class="secondary" onclick="exportHistory()">Export CSV</button><button class="secondary" onclick="print()">Cetak / PDF</button></div></div><div id="historyList" class="tablewrap"></div></section>
+<section id="view-units" class="panel hidden"><div class="between"><h2>Master Unit</h2><button onclick="openUnit()">+ Tambah Unit</button></div><div id="unitsList" class="tablewrap"></div></section>
+<section id="view-replacements" class="panel hidden"><div class="between"><h2>Replacement Report</h2><button onclick="openReplacement()">+ Buat Report</button></div><p class="muted">Dokumentasi komponen lama dan komponen pengganti.</p><div id="replacementList"></div></section><footer class="muted" style="text-align:center;padding:18px">PLANT MAINTENANCE · SITE SMBR</footer></main>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="between"><h2 id="modalTitle">Form</h2><button class="secondary" onclick="closeModal()">Tutup ✕</button></div><div id="modalBody"></div></div></div>
-
 <script>
-const SUPABASE_URL='https://gpcjoqdhdmlbfuaekbuy.supabase.co';
-const SUPABASE_KEY='sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const URL='https://gpcjoqdhdmlbfuaekbuy.supabase.co',KEY='sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR',db=supabase.createClient(URL,KEY);
 let session=null,profile=null,units=[],backlogs=[],historyRows=[],replacements=[];
-const $=x=>document.getElementById(x);
-const today=()=>new Date().toISOString().slice(0,10);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const admin=()=>profile?.role==='admin';
-const active=s=>!['completed','cancelled'].includes(s);
-
-function showLoginMessage(message){const el=$('loginMsg');if(el)el.textContent=message}
+const $=x=>document.getElementById(x),today=()=>new Date().toISOString().slice(0,10),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const admin=()=>profile?.role==='admin',active=s=>!['completed','cancelled'].includes(s);
 function tab(n,b){document.querySelectorAll('[id^="view-"]').forEach(x=>x.classList.add('hidden'));$('view-'+n).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b?.classList.add('active')}
-function modal(t,h){$('modalTitle').textContent=t;$('modalBody').innerHTML=h;$('modal').classList.remove('hidden')}
-function closeModal(){$('modal').classList.add('hidden')}
-
-/* LOGIN GOOGLE: menampilkan pesan error agar penyebab gagal masuk terlihat */
-async function loginGoogle(){
-  const btn=document.querySelector('.loginbox button');
-  if(btn)btn.disabled=true;
-  showLoginMessage('Menghubungkan ke Google...');
-  try{
-    if(!window.supabase || !db || !db.auth)throw new Error('Library Supabase belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
-    const redirectUrl=window.location.origin+window.location.pathname;
-    const {data,error}=await db.auth.signInWithOAuth({
-      provider:'google',
-      options:{redirectTo:redirectUrl}
-    });
-    if(error)throw error;
-    if(data?.url){
-      window.location.assign(data.url);
-    }else{
-      showLoginMessage('Permintaan login dikirim, tetapi alamat Google tidak diterima. Periksa konfigurasi Google OAuth di Supabase.');
-      if(btn)btn.disabled=false;
-    }
-  }catch(error){
-    showLoginMessage('Login gagal: '+(error?.message||String(error)));
-    if(btn)btn.disabled=false;
-  }
-}
-
-async function logout(){
-  const {error}=await db.auth.signOut();
-  if(error){alert('Gagal keluar: '+error.message);return}
-  location.reload();
-}
-
-db.auth.onAuthStateChange((event,newSession)=>{
-  setTimeout(()=>accept(newSession),0);
-});
-db.auth.getSession().then(({data,error})=>{
-  if(error){showLoginMessage('Gagal memeriksa sesi: '+error.message);return}
-  accept(data.session);
-}).catch(error=>showLoginMessage('Gagal memeriksa sesi: '+error.message));
-
-async function accept(s){
-  session=s;
-  if(!s){$('login').classList.remove('hidden');return}
-  $('login').classList.add('hidden');
-  $('userInfo').textContent=s.user.email||'Pengguna';
-  const p=await db.from('profiles').select('*').eq('id',s.user.id).maybeSingle();
-  if(p.error){alert('Gagal membaca profil: '+p.error.message);return}
-  profile=p.data||{role:'user'};
-  await refresh();
-}
-
-async function refresh(){
-  const [u,b,h,r]=await Promise.all([
-    db.from('pm_units').select('*').order('code'),
-    db.from('pm_backlogs').select('*').order('reported_on',{ascending:false}),
-    db.from('pm_history').select('*').order('completed_on',{ascending:false}),
-    db.from('pm_replacements').select('*').order('replacement_date',{ascending:false})
-  ]);
-  for(const x of [u,b,h,r])if(x.error){alert(x.error.message);return}
-  units=u.data||[];backlogs=b.data||[];historyRows=h.data||[];replacements=r.data||[];
-  render();
-}
-
-function render(){
-  $('sUnits').textContent=units.length;
-  $('sBacklogs').textContent=backlogs.filter(x=>active(x.status)).length;
-  $('sReplacements').textContent=replacements.length;
-  $('sDone').textContent=historyRows.filter(x=>(x.completed_on||'').startsWith(today().slice(0,7))).length;
-  renderBacklogs();renderHistory();renderUnits();renderReplacements();
-}
-
-function renderBacklogs(){
-  const q=($('search')?.value||'').toLowerCase(),p=$('priority')?.value||'',s=$('status')?.value||'';
-  const arr=units.map(u=>({...u,items:backlogs.filter(b=>b.unit_id===u.id&&(!p||b.priority===p)&&(!s||b.status===s)&&(!q||(u.code+' '+u.name+' '+b.title+' '+b.code).toLowerCase().includes(q)))})).filter(u=>u.items.length||(!q&&!p&&!s));
-  $('unitBacklogs').innerHTML=arr.length?arr.map(u=>`<article class="unit"><div class="between"><h3>${esc(u.code)}</h3><span class="tag">${u.items.length} backlog</span></div><p class="muted">${esc(u.name||u.type||'')}</p>${u.items.map(b=>`<div class="backlog"><div class="between"><b>${esc(b.code||'BACKLOG')} · ${esc(b.title)}</b><span class="tag ${String(b.priority||'P3').toLowerCase()}">${esc(b.priority||'P3')}</span></div><p>${esc(b.description||'')}</p><small>${esc(b.status||'open')} · ${esc(b.reported_on||'')}</small><div class="actions no-print"><button class="secondary small" onclick="openBacklog('${b.id}')">Edit</button>${active(b.status)?`<button class="green small" onclick="completeBacklog('${b.id}')">Selesaikan</button>`:''}${admin()?`<button class="danger small" onclick="delBacklog('${b.id}')">Hapus</button>`:''}</div></div>`).join('')||'<p class="muted">Belum ada backlog.</p>'}</article>`).join(''):'<div class="empty">Belum ada data backlog.</div>';
-}
-
-function openBacklog(id=''){
-  const b=backlogs.find(x=>x.id===id)||{};
-  modal(id?'Edit Backlog':'Input Temuan',`<div class="formgrid"><div class="field"><label>Unit</label><select id="bUnit">${units.map(u=>`<option value="${u.id}" ${b.unit_id===u.id?'selected':''}>${esc(u.code)}</option>`).join('')}</select></div><div class="field"><label>Kode Backlog</label><input id="bCode" value="${esc(b.code||'')}"></div><div class="field"><label>Judul Temuan</label><input id="bTitle" value="${esc(b.title||'')}"></div><div class="field"><label>Prioritas</label><select id="bPriority">${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`)}</select></div><div class="field"><label>Status</label><select id="bStatus">${['open','in_progress','waiting_parts','completed','cancelled'].map(x=>`<option ${b.status===x?'selected':''}>${x}</option>`)}</select></div><div class="field"><label>Tanggal</label><input id="bDate" type="date" value="${esc(b.reported_on||today())}"></div></div><div class="field"><label>Deskripsi</label><textarea id="bDesc">${esc(b.description||'')}</textarea></div><button onclick="saveBacklog('${id}')">Simpan</button>`);
-}
-async function saveBacklog(id){
-  const row={unit_id:$('bUnit').value,code:$('bCode').value.trim(),title:$('bTitle').value.trim(),priority:$('bPriority').value,status:$('bStatus').value,reported_on:$('bDate').value,description:$('bDesc').value};
-  if(!row.unit_id||!row.title){alert('Unit dan judul wajib diisi');return}
-  const x=id?await db.from('pm_backlogs').update(row).eq('id',id):await db.from('pm_backlogs').insert(row);
-  if(x.error){alert(x.error.message);return}
-  closeModal();refresh();
-}
-async function delBacklog(id){if(confirm('Hapus backlog?')){const x=await db.from('pm_backlogs').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
-function completeBacklog(id){
-  modal('Penyelesaian Backlog',`<div class="field"><label>Tindakan Perbaikan</label><textarea id="cAction"></textarea></div><div class="field"><label>Catatan K3</label><textarea id="cK3"></textarea></div><div class="field"><label>Catatan LOTTO</label><textarea id="cLotto"></textarea></div><div class="field"><label>Tanggal Selesai</label><input id="cDate" type="date" value="${today()}"></div><button onclick="saveComplete('${id}')">Simpan Penyelesaian</button>`);
-}
-async function saveComplete(id){
-  const b=backlogs.find(x=>x.id===id);
-  const up=await db.from('pm_backlogs').update({status:'completed'}).eq('id',id);
-  if(up.error){alert(up.error.message);return}
-  const ins=await db.from('pm_history').insert({backlog_id:id,unit_id:b.unit_id,backlog_code:b.code,title:b.title,action:$('cAction').value,k3_note:$('cK3').value,lotto_note:$('cLotto').value,completed_on:$('cDate').value});
-  if(ins.error){await db.from('pm_backlogs').update({status:b.status}).eq('id',id);alert(ins.error.message);return}
-  closeModal();refresh();
-}
-
-function renderHistory(){
-  $('historyList').innerHTML=historyRows.length?`<table><tr><th>Tanggal</th><th>Unit</th><th>Backlog</th><th>Tindakan</th><th>K3 / LOTTO</th><th></th></tr>${historyRows.map(h=>`<tr><td>${esc(h.completed_on)}</td><td>${esc(units.find(u=>u.id===h.unit_id)?.code||'')}</td><td>${esc(h.backlog_code)} ${esc(h.title)}</td><td>${esc(h.action)}</td><td>${esc(h.k3_note)} / ${esc(h.lotto_note)}</td><td>${admin()?`<button class="danger small no-print" onclick="delHistory('${h.id}')">Hapus</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">Belum ada history.</div>';
-}
-async function delHistory(id){if(confirm('Hapus history?')){const x=await db.from('pm_history').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
-
-function renderUnits(){
-  $('unitsList').innerHTML=units.length?`<table><tr><th>Kode</th><th>Nama / Tipe</th><th>HM</th><th>Aksi</th></tr>${units.map(u=>`<tr><td>${esc(u.code)}</td><td>${esc(u.name||u.type)}</td><td>${esc(u.hm??'-')}</td><td><button class="secondary small" onclick="openUnit('${u.id}')">Edit</button> ${admin()?`<button class="danger small" onclick="delUnit('${u.id}')">Hapus</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">Belum ada unit.</div>';
-}
-function openUnit(id=''){
-  const u=units.find(x=>x.id===id)||{};
-  modal(id?'Edit Unit':'Tambah Unit',`<div class="field"><label>Kode Unit</label><input id="uCode" value="${esc(u.code||'')}"></div><div class="field"><label>Nama / Tipe Unit</label><input id="uName" value="${esc(u.name||u.type||'')}"></div><div class="field"><label>HM</label><input id="uHm" type="number" value="${esc(u.hm??'')}"></div><button onclick="saveUnit('${id}')">Simpan</button>`);
-}
-async function saveUnit(id){
-  const row={code:$('uCode').value.trim(),name:$('uName').value.trim(),hm:$('uHm').value?Number($('uHm').value):null};
-  const x=id?await db.from('pm_units').update(row).eq('id',id):await db.from('pm_units').insert(row);
-  if(x.error)alert(x.error.message);else{closeModal();refresh()}
-}
-async function delUnit(id){if(confirm('Hapus unit?')){const x=await db.from('pm_units').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
-
-function openReplacement(){
-  modal('Replacement Report',`<div class="formgrid"><div class="field"><label>Tanggal Penggantian *</label><input id="rDate" type="date" value="${today()}"></div><div class="field"><label>Unit *</label><select id="rUnit">${units.map(u=>`<option>${esc(u.code)}</option>`).join('')}</select></div><div class="field"><label>Nama Komponen *</label><input id="rComponent"></div><div class="field"><label>Part No</label><input id="rPart"></div><div class="field"><label>SN</label><input id="rSn"></div></div><div class="field"><label>Alasan Penggantian *</label><textarea id="rReason"></textarea></div><div class="formgrid"><div class="field"><label>Foto Komponen yang Diganti *</label><input id="rOld" type="file" accept="image/*" capture="environment"></div><div class="field"><label>Foto Komponen Pengganti *</label><input id="rNew" type="file" accept="image/*" capture="environment"></div></div><p class="notice">Kedua foto wajib diisi.</p><button id="rSave" onclick="saveReplacement()">Simpan Report</button>`);
-}
-async function saveReplacement(){
-  const old=$('rOld').files[0],neu=$('rNew').files[0];
-  const row={replacement_date:$('rDate').value,unit_code:$('rUnit').value,component_name:$('rComponent').value.trim(),part_no:$('rPart').value.trim(),serial_number:$('rSn').value.trim(),reason:$('rReason').value.trim()};
-  if(!row.replacement_date||!row.unit_code||!row.component_name||!row.reason||!old||!neu){alert('Lengkapi data wajib dan kedua foto');return}
-  const btn=$('rSave');btn.disabled=true;
-  try{
-    const stamp=Date.now();
-    const safeName=name=>name.replace(/[^\w.-]/g,'_');
-    const p1=`${session.user.id}/${stamp}_old_${safeName(old.name)}`;
-    const p2=`${session.user.id}/${stamp}_new_${safeName(neu.name)}`;
-    const a=await db.storage.from('replacement-photos').upload(p1,old,{contentType:old.type});
-    if(a.error)throw a.error;
-    const b=await db.storage.from('replacement-photos').upload(p2,neu,{contentType:neu.type});
-    if(b.error)throw b.error;
-    row.old_photo=db.storage.from('replacement-photos').getPublicUrl(p1).data.publicUrl;
-    row.new_photo=db.storage.from('replacement-photos').getPublicUrl(p2).data.publicUrl;
-    const ins=await db.from('pm_replacements').insert(row);
-    if(ins.error)throw ins.error;
-    closeModal();await refresh();tab('replacements',document.querySelectorAll('.tab')[3]);alert('Report tersimpan');
-  }catch(e){alert('Gagal: '+e.message);btn.disabled=false}
-}
-
-function renderReplacements(){
-  $('replacementList').innerHTML=replacements.length?replacements.map(r=>`<article class="rep" id="rep${r.id}"><div class="between"><div><b>${esc(r.unit_code)} · ${esc(r.component_name)}</b><p class="muted">${esc(r.replacement_date)} · Part No: ${esc(r.part_no||'-')} · SN: ${esc(r.serial_number||'-')}</p></div><div class="actions no-print"><button class="secondary small" onclick="printReplacement('${r.id}')">Cetak Report</button>${admin()?`<button class="danger small" onclick="delReplacement('${r.id}')">Hapus</button>`:''}</div></div><p>${esc(r.reason)}</p><div class="photo"><div><img src="${esc(r.old_photo)}"><div class="caption">COMPONENT YANG DIGANTI</div></div><div><img src="${esc(r.new_photo)}"><div class="caption">COMPONENT PENGGANTI</div></div></div></article>`).join(''):'<div class="empty">Belum ada Replacement Report.</div>';
-}
-function printReplacement(id){
-  const r=replacements.find(x=>x.id===id),w=window.open('','_blank');
-  if(!w){alert('Izinkan pop-up untuk cetak');return}
-  w.document.write(`<!doctype html><html><head><title>Replacement Report</title><style>body{font:14px Arial;padding:24px}table{width:100%;border-collapse:collapse}td{border:1px solid #aaa;padding:9px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}.pics img{width:100%;height:300px;object-fit:contain}.cap{text-align:center;font-weight:bold}</style></head><body><h2>PLANT MAINTENANCE · REPLACEMENT REPORT</h2><table><tr><td>Tanggal</td><td>${esc(r.replacement_date)}</td></tr><tr><td>Unit</td><td>${esc(r.unit_code)}</td></tr><tr><td>Komponen</td><td>${esc(r.component_name)}</td></tr><tr><td>Part No</td><td>${esc(r.part_no||'-')}</td></tr><tr><td>SN</td><td>${esc(r.serial_number||'-')}</td></tr><tr><td>Alasan</td><td>${esc(r.reason)}</td></tr></table><div class="pics"><div><img src="${esc(r.old_photo)}"><p class="cap">COMPONENT YANG DIGANTI</p></div><div><img src="${esc(r.new_photo)}"><p class="cap">COMPONENT PENGGANTI</p></div></div><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);
-  w.document.close();
-}
-async function delReplacement(id){if(confirm('Hapus report?')){const x=await db.from('pm_replacements').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
-
-function exportHistory(){
-  const rows=historyRows;if(!rows.length){alert('Belum ada data');return}
-  const keys=Object.keys(rows[0]);
-  const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='history-perbaikan.csv';a.click();
-}
-</script>
-</body>
-</html>
+function modal(t,h){$('modalTitle').textContent=t;$('modalBody').innerHTML=h;$('modal').classList.remove('hidden')}function closeModal(){$('modal').classList.add('hidden')}
+async function loginGoogle(){ $('loginMsg').textContent='Menghubungkan...';let {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)$('loginMsg').textContent=error.message}
+async function logout(){await db.auth.signOut();location.reload()}
+db.auth.onAuthStateChange((e,s)=>{setTimeout(()=>accept(s),0)});db.auth.getSession().then(x=>accept(x.data.session));
+async function accept(s){session=s;if(!s){$('login').classList.remove('hidden');return}$('login').classList.add('hidden');$('userInfo').textContent=s.user.email||'Pengguna';let p=await db.from('profiles').select('*').eq('id',s.user.id).maybeSingle();if(p.error){alert(p.error.message);return}profile=p.data||{role:'user'};refresh()}
+async function refresh(){let [u,b,h,r]=await Promise.all([db.from('pm_units').select('*').order('code'),db.from('pm_backlogs').select('*').order('reported_on',{ascending:false}),db.from('pm_history').select('*').order('completed_on',{ascending:false}),db.from('pm_replacements').select('*').order('replacement_date',{ascending:false})]);for(let x of [u,b,h,r])if(x.error){alert(x.error.message);return}units=u.data||[];backlogs=b.data||[];historyRows=h.data||[];replacements=r.data||[];render()}
+function render(){ $('sUnits').textContent=units.length;$('sBacklogs').textContent=backlogs.filter(x=>active(x.status)).length;$('sReplacements').textContent=replacements.length;$('sDone').textContent=historyRows.filter(x=>(x.completed_on||'').startsWith(today().slice(0,7))).length;renderBacklogs();renderHistory();renderUnits();renderReplacements()}
+function renderBacklogs(){let q=($('search')?.value||'').toLowerCase(),p=$('priority')?.value||'',s=$('status')?.value||'';let arr=units.map(u=>({...u,items:backlogs.filter(b=>b.unit_id===u.id&&(!p||b.priority===p)&&(!s||b.status===s)&&(!q||(u.code+' '+u.name+' '+b.title+' '+b.code).toLowerCase().includes(q)))})).filter(u=>u.items.length||(!q&&!p&&!s));$('unitBacklogs').innerHTML=arr.length?arr.map(u=>`<article class="unit"><div class="between"><h3>${esc(u.code)}</h3><span class="tag">${u.items.length} backlog</span></div><p class="muted">${esc(u.name||u.type||'')}</p>${u.items.map(b=>`<div class="backlog"><div class="between"><b>${esc(b.code||'BACKLOG')} · ${esc(b.title)}</b><span class="tag ${String(b.priority||'P3').toLowerCase()}">${esc(b.priority||'P3')}</span></div><p>${esc(b.description||'')}</p><small>${esc(b.status||'open')} · ${esc(b.reported_on||'')}</small><div class="actions no-print"><button class="secondary small" onclick="openBacklog('${b.id}')">Edit</button>${active(b.status)?`<button class="green small" onclick="completeBacklog('${b.id}')">Selesaikan</button>`:''}${admin()?`<button class="danger small" onclick="delBacklog('${b.id}')">Hapus</button>`:''}</div></div>`).join('')||'<p class="muted">Belum ada backlog.</p>'}</article>`).join(''):'<div class="empty">Belum ada data backlog.</div>'}
+function openBacklog(id=''){let b=backlogs.find(x=>x.id===id)||{};modal(id?'Edit Backlog':'Input Temuan',`<div class="formgrid"><div class="field"><label>Unit</label><select id="bUnit">${units.map(u=>`<option value="${u.id}" ${b.unit_id===u.id?'selected':''}>${esc(u.code)}</option>`).join('')}</select></div><div class="field"><label>Kode Backlog</label><input id="bCode" value="${esc(b.code||'')}"></div><div class="field"><label>Judul Temuan</label><input id="bTitle" value="${esc(b.title||'')}"></div><div class="field"><label>Prioritas</label><select id="bPriority">${['P1','P2','P3'].map(x=>`<option ${b.priority===x?'selected':''}>${x}</option>`)}</select></div><div class="field"><label>Status</label><select id="bStatus">${['open','in_progress','waiting_parts','completed','cancelled'].map(x=>`<option ${b.status===x?'selected':''}>${x}</option>`)}</select></div><div class="field"><label>Tanggal</label><input id="bDate" type="date" value="${esc(b.reported_on||today())}"></div></div><div class="field"><label>Deskripsi</label><textarea id="bDesc">${esc(b.description||'')}</textarea></div><button onclick="saveBacklog('${id}')">Simpan</button>`)}
+async function saveBacklog(id){let row={unit_id:$('bUnit').value,code:$('bCode').value.trim(),title:$('bTitle').value.trim(),priority:$('bPriority').value,status:$('bStatus').value,reported_on:$('bDate').value,description:$('bDesc').value};if(!row.unit_id||!row.title){alert('Unit dan judul wajib diisi');return}let x=id?await db.from('pm_backlogs').update(row).eq('id',id):await db.from('pm_backlogs').insert(row);if(x.error){alert(x.error.message);return}closeModal();refresh()}
+async function delBacklog(id){if(confirm('Hapus backlog?')){let x=await db.from('pm_backlogs').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
+function completeBacklog(id){let b=backlogs.find(x=>x.id===id);modal('Penyelesaian Backlog',`<div class="field"><label>Tindakan Perbaikan</label><textarea id="cAction"></textarea></div><div class="field"><label>Catatan K3</label><textarea id="cK3"></textarea></div><div class="field"><label>Catatan LOTTO</label><textarea id="cLotto"></textarea></div><div class="field"><label>Tanggal Selesai</label><input id="cDate" type="date" value="${today()}"></div><button onclick="saveComplete('${id}')">Simpan Penyelesaian</button>`)}
+async function saveComplete(id){let b=backlogs.find(x=>x.id===id),up=await db.from('pm_backlogs').update({status:'completed'}).eq('id',id);if(up.error){alert(up.error.message);return}let ins=await db.from('pm_history').insert({backlog_id:id,unit_id:b.unit_id,backlog_code:b.code,title:b.title,action:$('cAction').value,k3_note:$('cK3').value,lotto_note:$('cLotto').value,completed_on:$('cDate').value});if(ins.error){await db.from('pm_backlogs').update({status:b.status}).eq('id',id);alert(ins.error.message);return}closeModal();refresh()}
+function renderHistory(){$('historyList').innerHTML=historyRows.length?`<table><tr><th>Tanggal</th><th>Unit</th><th>Backlog</th><th>Tindakan</th><th>K3 / LOTTO</th><th></th></tr>${historyRows.map(h=>`<tr><td>${esc(h.completed_on)}</td><td>${esc(units.find(u=>u.id===h.unit_id)?.code||'')}</td><td>${esc(h.backlog_code)} ${esc(h.title)}</td><td>${esc(h.action)}</td><td>${esc(h.k3_note)} / ${esc(h.lotto_note)}</td><td>${admin()?`<button class="danger small no-print" onclick="delHistory('${h.id}')">Hapus</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">Belum ada history.</div>'}
+async function delHistory(id){if(confirm('Hapus history?')){let x=await db.from('pm_history').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
+function renderUnits(){$('unitsList').innerHTML=units.length?`<table><tr><th>Kode</th><th>Nama / Tipe</th><th>HM</th><th>Aksi</th></tr>${units.map(u=>`<tr><td>${esc(u.code)}</td><td>${esc(u.name||u.type)}</td><td>${esc(u.hm??'-')}</td><td><button class="secondary small" onclick="openUnit('${u.id}')">Edit</button> ${admin()?`<button class="danger small" onclick="delUnit('${u.id}')">Hapus</button>`:''}</td></tr>`).join('')}</table>`:'<div class="empty">Belum ada unit.</div>'}
+function openUnit(id=''){let u=units.find(x=>x.id===id)||{};modal(id?'Edit Unit':'Tambah Unit',`<div class="field"><label>Kode Unit</label><input id="uCode" value="${esc(u.code||'')}"></div><div class="field"><label>Nama / Tipe Unit</label><input id="uName" value="${esc(u.name||u.type||'')}"></div><div class="field"><label>HM</label><input id="uHm" type="number" value="${esc(u.hm??'')}"></div><button onclick="saveUnit('${id}')">Simpan</button>`)}
+async function saveUnit(id){let row={code:$('uCode').value.trim(),name:$('uName').value.trim(),hm:$('uHm').value?Number($('uHm').value):null};let x=id?await db.from('pm_units').update(row).eq('id',id):await db.from('pm_units').insert(row);if(x.error)alert(x.error.message);else{closeModal();refresh()}}
+async function delUnit(id){if(confirm('Hapus unit?')){let x=await db.from('pm_units').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
+function openReplacement(){modal('Replacement Report',`<div class="formgrid"><div class="field"><label>Tanggal Penggantian *</label><input id="rDate" type="date" value="${today()}"></div><div class="field"><label>Unit *</label><select id="rUnit">${units.map(u=>`<option>${esc(u.code)}</option>`).join('')}</select></div><div class="field"><label>Nama Komponen *</label><input id="rComponent"></div><div class="field"><label>Part No</label><input id="rPart"></div><div class="field"><label>SN</label><input id="rSn"></div></div><div class="field"><label>Alasan Penggantian *</label><textarea id="rReason"></textarea></div><div class="formgrid"><div class="field"><label>Foto Komponen yang Diganti *</label><input id="rOld" type="file" accept="image/*" capture="environment"></div><div class="field"><label>Foto Komponen Pengganti *</label><input id="rNew" type="file" accept="image/*" capture="environment"></div></div><p class="notice">Kedua foto wajib diisi.</p><button id="rSave" onclick="saveReplacement()">Simpan Report</button>`)}
+async function saveReplacement(){let old=$('rOld').files[0],neu=$('rNew').files[0],row={replacement_date:$('rDate').value,unit_code:$('rUnit').value,component_name:$('rComponent').value.trim(),part_no:$('rPart').value.trim(),serial_number:$('rSn').value.trim(),reason:$('rReason').value.trim()};if(!row.replacement_date||!row.unit_code||!row.component_name||!row.reason||!old||!neu){alert('Lengkapi data wajib dan kedua foto');return}let btn=$('rSave');btn.disabled=true;try{let stamp=Date.now(),p1=`${session.user.id}/${stamp}_old_${old.name.replace(/[^\\w.-]/g,'_')}`,p2=`${session.user.id}/${stamp}_new_${neu.name.replace(/[^\\w.-]/g,'_')}`;let a=await db.storage.from('replacement-photos').upload(p1,old,{contentType:old.type}),b=await db.storage.from('replacement-photos').upload(p2,neu,{contentType:neu.type});if(a.error)throw a.error;if(b.error)throw b.error;row.old_photo=db.storage.from('replacement-photos').getPublicUrl(p1).data.publicUrl;row.new_photo=db.storage.from('replacement-photos').getPublicUrl(p2).data.publicUrl;let ins=await db.from('pm_replacements').insert(row);if(ins.error)throw ins.error;closeModal();await refresh();tab('replacements',document.querySelectorAll('.tab')[3]);alert('Report tersimpan')}catch(e){alert('Gagal: '+e.message);btn.disabled=false}}
+function renderReplacements(){$('replacementList').innerHTML=replacements.length?replacements.map(r=>`<article class="rep" id="rep${r.id}"><div class="between"><div><b>${esc(r.unit_code)} · ${esc(r.component_name)}</b><p class="muted">${esc(r.replacement_date)} · Part No: ${esc(r.part_no||'-')} · SN: ${esc(r.serial_number||'-')}</p></div><div class="actions no-print"><button class="secondary small" onclick="printReplacement('${r.id}')">Cetak Report</button>${admin()?`<button class="danger small" onclick="delReplacement('${r.id}')">Hapus</button>`:''}</div></div><p>${esc(r.reason)}</p><div class="photo"><div><img src="${esc(r.old_photo)}"><div class="caption">COMPONENT YANG DIGANTI</div></div><div><img src="${esc(r.new_photo)}"><div class="caption">COMPONENT PENGGANTI</div></div></div></article>`).join(''):'<div class="empty">Belum ada Replacement Report.</div>'}
+function printReplacement(id){let r=replacements.find(x=>x.id===id),w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk cetak');return}w.document.write(`<!doctype html><html><head><title>Replacement Report</title><style>body{font:14px Arial;padding:24px}table{width:100%;border-collapse:collapse}td{border:1px solid #aaa;padding:9px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}.pics img{width:100%;height:300px;object-fit:contain}.cap{text-align:center;font-weight:bold}</style></head><body><h2>PLANT MAINTENANCE · REPLACEMENT REPORT</h2><table><tr><td>Tanggal</td><td>${esc(r.replacement_date)}</td></tr><tr><td>Unit</td><td>${esc(r.unit_code)}</td></tr><tr><td>Komponen</td><td>${esc(r.component_name)}</td></tr><tr><td>Part No</td><td>${esc(r.part_no||'-')}</td></tr><tr><td>SN</td><td>${esc(r.serial_number||'-')}</td></tr><tr><td>Alasan</td><td>${esc(r.reason)}</td></tr></table><div class="pics"><div><img src="${esc(r.old_photo)}"><p class="cap">COMPONENT YANG DIGANTI</p></div><div><img src="${esc(r.new_photo)}"><p class="cap">COMPONENT PENGGANTI</p></div></div><script>window.onload=()=>window.print()</scr`+`ipt></body></html>`);w.document.close()}
+async function delReplacement(id){if(confirm('Hapus report?')){let x=await db.from('pm_replacements').delete().eq('id',id);if(x.error)alert(x.error.message);else refresh()}}
+function exportHistory(){let rows=historyRows;if(!rows.length){alert('Belum ada data');return}let keys=Object.keys(rows[0]),csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv'}));a.download='history-perbaikan.csv';a.click()}
+</script></body></html>
