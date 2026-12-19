@@ -982,362 +982,195 @@ function printReport() {
 }
 </script>
 <script>
-/* =====================================
-   KONFIGURASI SUPABASE
-===================================== */
+const SUPABASE_URL = 'https://gpcjoqdhdmlbfuaekbuy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR';
 
-// Gunakan URL dan Publishable Key Supabase
-// yang sudah ada pada aplikasi sebelumnya.
-const SUPABASE_URL = 'MASUKKAN_SUPABASE_URL';
-const SUPABASE_KEY = 'MASUKKAN_SUPABASE_PUBLISHABLE_KEY';
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+const sb = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
 
-let currentUser = null;
-
-/* =====================================
-   LOGIN GOOGLE
-===================================== */
-
+// LOGIN GOOGLE
 async function loginGoogle() {
-  try {
-    $('loginMessage').textContent = 'Menghubungkan akun...';
-
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin
-      }
+    const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: window.location.origin
+        }
     });
 
-    if (error) throw error;
-  } catch (error) {
-    $('loginMessage').textContent = error.message;
-  }
+    if (error) alert(error.message);
 }
 
+// LOGOUT
 async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) alert(error.message);
+    const { error } = await sb.auth.signOut();
+    if (error) alert(error.message);
+    else location.reload();
 }
 
-async function checkLogin() {
-  const { data, error } = await supabaseClient.auth.getSession();
+// CEK SESSION
+async function checkSession() {
+    const { data, error } = await sb.auth.getSession();
 
-  if (error) {
-    $('loginMessage').textContent = error.message;
-    return;
-  }
+    if (error) {
+        alert(error.message);
+        return;
+    }
 
-  if (data.session) {
-    currentUser = data.session.user;
-    await showApplication();
-  } else {
-    $('loginScreen').classList.remove('hidden');
-    $('appMain').classList.add('hidden');
-  }
+    if (data.session) {
+        currentUser = data.session.user;
+        showApp();
+        await loadData();
+    } else {
+        showLogin();
+    }
 }
 
-async function showApplication() {
-  $('loginScreen').classList.add('hidden');
-  $('appMain').classList.remove('hidden');
-  $('userInfo').textContent = currentUser?.email || '';
-  await loadData();
-}
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_IN' && session) {
-    currentUser = session.user;
-    setTimeout(showApplication, 0);
-  }
-
-  if (event === 'SIGNED_OUT') {
-    currentUser = null;
-    $('loginScreen').classList.remove('hidden');
-    $('appMain').classList.add('hidden');
-  }
-});
-
-/* =====================================
-   MEMUAT SEMUA DATA
-===================================== */
-
+// LOAD DATA
 async function loadData() {
-  try {
-    const [u, b, h, r] = await Promise.all([
-      supabaseClient.from('pm_units').select('*').order('name'),
-      supabaseClient.from('pm_backlogs').select('*').order('created_at', {ascending:false}),
-      supabaseClient.from('pm_history').select('*').order('created_at', {ascending:false}),
-      supabaseClient.from('pm_replacements').select('*').order('replacement_date', {ascending:false})
-    ]);
+    await loadUnits();
+    await loadBacklogs();
+    await loadReplacements();
 
-    if (u.error) throw u.error;
-    if (b.error) throw b.error;
-    if (h.error) throw h.error;
-    if (r.error) throw r.error;
-
-    units = (u.data || []).map(x => ({
-      ...x,
-      name: x.name,
-      type: x.type,
-      status: x.status,
-      hm: x.hm
-    }));
-
-    backlogs = (b.data || []).map(x => ({
-      ...x,
-      code: x.code,
-      description: x.description,
-      priority: x.priority,
-      status: x.status,
-      reporter: x.reporter
-    }));
-
-    histories = h.data || [];
-    replacements = r.data || [];
-
-    refreshUnitOptions();
     renderDashboard();
-    renderBacklogs();
     renderUnits();
-    renderHistory();
+    renderBacklogs();
     renderReplacements();
-
-  } catch (error) {
-    console.error(error);
-    alert('Gagal memuat data: ' + error.message);
-  }
 }
 
-/* =====================================
-   SIMPAN UNIT
-===================================== */
+// LOAD UNIT
+async function loadUnits() {
+    const { data, error } = await sb
+        .from('pm_units')
+        .select('*')
+        .order('unit_name');
 
-async function saveUnit(event) {
-  event.preventDefault();
+    if (error) {
+        console.error(error);
+        return;
+    }
 
-  const id = $('unitId').value;
-
-  const record = {
-    name: $('unitName').value.trim(),
-    type: $('unitType').value,
-    status: $('unitStatus').value,
-    hm: Number($('unitHM').value || 0)
-  };
-
-  try {
-    const result = id
-      ? await supabaseClient.from('pm_units').update(record).eq('id', id)
-      : await supabaseClient.from('pm_units').insert(record);
-
-    if (result.error) throw result.error;
-
-    closeModal('unitModal');
-    await loadData();
-    alert('Data unit berhasil disimpan.');
-  } catch (error) {
-    alert('Gagal menyimpan unit: ' + error.message);
-  }
+    units = data || [];
 }
 
-async function deleteUnit(id) {
-  if (!confirm('Hapus unit ini? Pastikan tidak ada backlog yang masih terkait.')) return;
+// LOAD BACKLOG
+async function loadBacklogs() {
+    const { data, error } = await sb
+        .from('pm_backlogs')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-  try {
-    const { error } = await supabaseClient
-      .from('pm_units').delete().eq('id', id);
+    if (error) {
+        console.error(error);
+        return;
+    }
 
-    if (error) throw error;
-
-    await loadData();
-    alert('Unit berhasil dihapus.');
-  } catch (error) {
-    alert('Gagal menghapus unit: ' + error.message);
-  }
+    backlogs = data || [];
 }
 
-/* =====================================
-   SIMPAN BACKLOG
-===================================== */
+// LOAD REPLACEMENT
+async function loadReplacements() {
+    const { data, error } = await sb
+        .from('pm_replacements')
+        .select('*')
+        .order('replacement_date', { ascending: false });
 
-async function saveBacklog(event) {
-  event.preventDefault();
+    if (error) {
+        console.error(error);
+        return;
+    }
 
-  const id = $('backlogId').value;
-
-  const record = {
-    unit_id: $('backlogUnit').value,
-    code: $('backlogCode').value.trim(),
-    description: $('backlogDescription').value.trim(),
-    priority: $('backlogPriority').value,
-    status: $('backlogStatus').value,
-    reporter: $('backlogReporter').value.trim(),
-    created_at: $('backlogDate').value
-  };
-
-  try {
-    const result = id
-      ? await supabaseClient.from('pm_backlogs').update(record).eq('id', id)
-      : await supabaseClient.from('pm_backlogs').insert(record);
-
-    if (result.error) throw result.error;
-
-    closeModal('backlogModal');
-    await loadData();
-    alert('Backlog berhasil disimpan.');
-  } catch (error) {
-    alert('Gagal menyimpan backlog: ' + error.message);
-  }
+    replacements = data || [];
 }
 
-/* =====================================
-   SELESAIKAN BACKLOG
-===================================== */
+// SIMPAN REPLACEMENT
+async function saveReplacement(event) {
+    event.preventDefault();
 
-async function completeBacklog(event) {
-  event.preventDefault();
-
-  const id = $('completeBacklogId').value;
-  const backlog = backlogs.find(x => String(x.id) === String(id));
-
-  if (!backlog) {
-    alert('Data backlog tidak ditemukan.');
-    return;
-  }
-
-  try {
-    const historyRecord = {
-      unit_id: backlog.unit_id,
-      backlog_code: backlog.code,
-      action: $('repairAction').value.trim(),
-      mechanic: $('repairMechanic').value.trim(),
-      completed_at: $('repairDate').value
+    const replacement = {
+        unit_id: document.getElementById('replacementUnit').value,
+        replacement_date: document.getElementById('replacementDate').value,
+        part_name: document.getElementById('partName').value,
+        part_number: document.getElementById('partNumber').value,
+        quantity: Number(document.getElementById('quantity').value),
+        hm: Number(document.getElementById('replacementHM').value || 0),
+        mechanic: document.getElementById('mechanic').value,
+        reason: document.getElementById('reason').value,
+        notes: document.getElementById('replacementNotes').value
     };
 
-    const historyResult = await supabaseClient
-      .from('pm_history').insert(historyRecord);
+    const { error } = await sb
+        .from('pm_replacements')
+        .insert([replacement]);
 
-    if (historyResult.error) throw historyResult.error;
+    if (error) {
+        alert('Gagal menyimpan: ' + error.message);
+        return;
+    }
 
-    const updateResult = await supabaseClient
-      .from('pm_backlogs')
-      .update({status:'DONE'})
-      .eq('id', id);
+    alert('Data replacement berhasil disimpan');
 
-    if (updateResult.error) throw updateResult.error;
+    document.getElementById('replacementForm').reset();
 
-    closeModal('completeModal');
-    await loadData();
-    alert('Backlog berhasil diselesaikan.');
-  } catch (error) {
-    alert('Gagal menyelesaikan backlog: ' + error.message);
-  }
+    await loadReplacements();
+    renderDashboard();
+    renderReplacements();
 }
 
-/* =====================================
-   SIMPAN REPLACEMENT REPORT
-===================================== */
-
-async function saveReplacement(event) {
-  event.preventDefault();
-
-  const id = $('replacementId').value;
-
-  const record = {
-    unit_id: $('replacementUnit').value,
-    replacement_date: $('replacementDate').value,
-    part_name: $('replacementPart').value.trim(),
-    part_number: $('replacementPartNumber').value.trim(),
-    quantity: Number($('replacementQty').value || 1),
-    hm: Number($('replacementHM').value || 0),
-    mechanic: $('replacementMechanic').value.trim(),
-    reason: $('replacementReason').value,
-    notes: $('replacementNotes').value.trim()
-  };
-
-  try {
-    const result = id
-      ? await supabaseClient.from('pm_replacements').update(record).eq('id', id)
-      : await supabaseClient.from('pm_replacements').insert(record);
-
-    if (result.error) throw result.error;
-
-    closeModal('replacementModal');
-    await loadData();
-    alert('Replacement Report berhasil disimpan.');
-  } catch (error) {
-    alert('Gagal menyimpan Replacement Report: ' + error.message);
-  }
-}
-
-async function deleteReplacement(id) {
-  if (!confirm('Hapus data Replacement Report ini?')) return;
-
-  try {
-    const { error } = await supabaseClient
-      .from('pm_replacements')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
-
-    await loadData();
-    alert('Data Replacement berhasil dihapus.');
-  } catch (error) {
-    alert('Gagal menghapus data: ' + error.message);
-  }
-}
-
-/* =====================================
-   BUKA TAB REPLACEMENT DARI DASHBOARD
-===================================== */
-
-function showReplacementReport() {
-  const button = document.querySelector('[data-tab="replacementTab"]');
-  switchTab('replacementTab', button);
-  $('replacementTab').scrollIntoView({behavior:'smooth'});
-}
-
-/* =====================================
-   EXPORT REPLACEMENT CSV
-===================================== */
-
+// EXPORT REPLACEMENT CSV
 function exportReplacementCSV() {
-  const rows = [[
-    'Tanggal','Unit','Spare Part','Part Number',
-    'Jumlah','HM','Mekanik','Alasan','Keterangan'
-  ]];
+    const header = [
+        'Tanggal',
+        'Unit',
+        'Nama Spare Part',
+        'Part Number',
+        'Qty',
+        'HM',
+        'Mekanik',
+        'Alasan',
+        'Catatan'
+    ];
 
-  replacements.forEach(r => {
-    const unit = units.find(u => String(u.id) === String(r.unit_id));
+    const rows = replacements.map(item => {
+        const unit = units.find(u => String(u.id) === String(item.unit_id));
 
-    rows.push([
-      r.replacement_date,
-      unit?.name || '',
-      r.part_name,
-      r.part_number,
-      r.quantity,
-      r.hm,
-      r.mechanic,
-      r.reason,
-      r.notes
-    ]);
-  });
+        return [
+            item.replacement_date,
+            unit ? unit.unit_name : '',
+            item.part_name,
+            item.part_number,
+            item.quantity,
+            item.hm,
+            item.mechanic,
+            item.reason,
+            item.notes
+        ];
+    });
 
-  downloadCSV(rows, 'replacement-report.csv');
+    const csv = [header, ...rows]
+        .map(row => row.map(value =>
+            '"' + String(value ?? '').replace(/"/g, '""') + '"'
+        ).join(','))
+        .join('\n');
+
+    const blob = new Blob(
+        ['\uFEFF' + csv],
+        { type: 'text/csv;charset=utf-8;' }
+    );
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Laporan_Replacement.csv';
+    link.click();
+
+    URL.revokeObjectURL(link.href);
 }
 
-/* =====================================
-   MULAI APLIKASI
-===================================== */
-
+// MULAI APLIKASI
 document.addEventListener('DOMContentLoaded', () => {
-  checkLogin();
+    checkSession();
 });
 </script>
-
 </body>
 </html>
