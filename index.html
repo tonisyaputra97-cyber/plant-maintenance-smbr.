@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -540,6 +541,41 @@ width:75px;
 height:75px;
 object-fit:contain
 }
+
+/* FORMAT CETAK HISTORY */
+
+.print-history-table{
+width:100%;
+min-width:0;
+border-collapse:collapse;
+table-layout:auto
+}
+
+.print-history-table th,
+.print-history-table td{
+border:1px solid #777;
+color:#111;
+background:white;
+padding:7px;
+font-size:9px;
+vertical-align:top;
+overflow-wrap:anywhere
+}
+
+.print-history-table th{
+background:#e9edf2;
+font-weight:bold;
+text-align:center
+}
+
+.print-history-table tr{
+break-inside:avoid
+}
+
+@page{
+size:A4 landscape;
+margin:12mm
+}
 }
 </style>
 </head>
@@ -713,7 +749,11 @@ object-fit:contain
 <tbody id="historyRows"></tbody>
 </table>
 </div>
+
+<div class="actions" style="margin-top:15px">
+<button class="secondary small" onclick="printHistory()">Cetak / PDF</button>
 <button class="secondary small" onclick="exportHistory()">Export History CSV</button>
+</div>
 </section>
 
 <section class="panel" id="unitsView" hidden>
@@ -1664,6 +1704,101 @@ ${bs.map((b,i)=>`
 `;
 
 }).join('');
+
+window.onafterprint=()=>{
+el.hidden=true;
+el.innerHTML='';
+};
+
+window.print();
+
+}
+
+/* CETAK / PDF HISTORY PERBAIKAN */
+
+function printHistory(){
+
+let el=$('printArea');
+
+if(!data.history.length)
+return alert('Belum ada History Perbaikan untuk dicetak.');
+
+el.hidden=false;
+
+let logo=new URL('assets/logo_pt_psp.png',document.baseURI).href;
+
+el.innerHTML=`
+
+<div class="printhead">
+<img src="${logo}">
+<div>
+<h1>PLANT MAINTENANCE</h1>
+<h2>SITE SMBR</h2>
+<b>LAPORAN HISTORY PERBAIKAN</b>
+<p>Tanggal cetak: ${dateFmt(today())}</p>
+</div>
+</div>
+
+<h3 style="text-align:center;margin:20px 0 12px">
+RIWAYAT PEKERJAAN SELESAI
+</h3>
+
+<table class="print-history-table">
+<thead>
+<tr>
+<th>No.</th>
+<th>Tanggal</th>
+<th>Kode Backlog</th>
+<th>Unit</th>
+<th>Temuan</th>
+<th>Tindakan Perbaikan</th>
+<th>K3</th>
+<th>LOTTO</th>
+</tr>
+</thead>
+
+<tbody>
+${data.history.map((h,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${dateFmt(h.completed_on)}</td>
+<td>${esc(h.code)}</td>
+<td>${esc(h.unit_code)}</td>
+<td>${esc(h.title)}</td>
+<td>${esc(h.repair)}</td>
+<td>${h.k3?'Ya':'Tidak'}</td>
+<td>${h.lotto?'Ya':'Tidak'}</td>
+</tr>
+`).join('')}
+</tbody>
+</table>
+
+<p style="margin-top:12px">
+<b>Total pekerjaan selesai: ${data.history.length}</b>
+</p>
+
+<div style="
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:40px;
+margin-top:55px;
+text-align:center;
+page-break-inside:avoid
+">
+<div>
+<p>Mengetahui,</p>
+<br><br><br>
+<p>(................................)</p>
+</div>
+
+<div>
+<p>Disusun oleh,</p>
+<br><br><br>
+<p>(................................)</p>
+</div>
+</div>
+
+`;
 
 window.onafterprint=()=>{
 el.hidden=true;
