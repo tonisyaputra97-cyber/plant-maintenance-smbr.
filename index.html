@@ -55,7 +55,7 @@ border:1px solid var(--line);border-radius:14px;padding:19px;min-height:120px
 .stat span{color:var(--muted);font-size:12px}
 .stat b{display:block;font-size:34px;color:var(--yellow);margin-top:10px}
 .stat:nth-child(2) b{color:var(--blue)}
-.stat:nth-child(3) b{color:var(--red)}
+.stat:nth-child(3) b{color:var(--green)}
 .stat:nth-child(4) b{color:var(--green)}
 .panel{
 background:var(--panel);border:1px solid var(--line);
@@ -245,7 +245,7 @@ body>*:not(#printArea){display:none!important}
 <div class="stats">
 <div class="stat" onclick="tab('backlogs')"><span>Total Unit RFU</span><b id="sUnits">0</b></div>
 <div class="stat" onclick="tab('backlogs')"><span>Backlog Aktif</span><b id="sBacklogs">0</b></div>
-<div class="stat"><span>Prioritas P1</span><b id="sP1">0</b></div>
+<div class="stat" onclick="tab('replacement')"><span>Replacement Report</span><b id="sReplacement">0</b></div>
 <div class="stat" onclick="tab('history')"><span>Selesai Bulan Ini</span><b id="sDone">0</b></div>
 </div>
 
@@ -580,7 +580,10 @@ function render(){
 let active=data.backlogs.filter(b=>!['completed','cancelled'].includes(b.status));
 $('sUnits').textContent=data.units.filter(u=>u.active).length;
 $('sBacklogs').textContent=active.length;
-$('sP1').textContent=active.filter(b=>b.priority==='P1').length;
+
+/* KARTU REPLACEMENT REPORT: JUMLAH DARI INDEXEDDB */
+$('sReplacement').textContent=replacements.length;
+
 $('sDone').textContent=data.history.filter(h=>(h.completed_on||'').slice(0,7)===today().slice(0,7)).length;
 $('unitList').hidden=!!selected;
 $('unitDetail').hidden=!selected;
@@ -964,7 +967,7 @@ console.warn('History tidak dapat dipulihkan:',r.error.message);
 }
 }
 }
- 
+
 /* RESTORE REPLACEMENT KE INDEXEDDB HP */
 if(Array.isArray(x.replacements)){
 for(const item of x.replacements){
@@ -1125,6 +1128,9 @@ await loadReplacements();
 alert('Replacement Report berhasil disimpan di HP.');
 cancelReplacement();
 renderReplacements();
+
+/* PERBARUI KARTU DASHBOARD SETELAH SIMPAN */
+render();
 }catch(e){
 alert('Gagal menyimpan: '+e.message);
 }
@@ -1283,6 +1289,10 @@ try{
 await localDelete(id);
 await loadReplacements();
 renderReplacements();
+
+/* PERBARUI KARTU DASHBOARD SETELAH HAPUS */
+render();
+
 alert('Laporan Replacement dihapus dari penyimpanan HP.');
 }catch(e){
 alert('Gagal menghapus: '+e.message);
