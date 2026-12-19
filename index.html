@@ -139,8 +139,12 @@ background:#0d1b2d;padding:12px;border-radius:9px
 }
 .photo-size-control input{flex:1;min-width:130px;padding:0}
 .photo-size-control output{color:var(--yellow);font-weight:bold;min-width:55px}
+.saved-size{margin-top:12px;padding:12px;background:#0d1b2d;border-radius:9px}
+.saved-size input{padding:0}
+.saved-size label{font-size:12px;color:var(--muted)}
+.local-info{font-size:12px;color:#a9c5e8;margin-top:8px}
 
-/* LAPORAN REPLACEMENT RINGKAS */
+/* LAPORAN REPLACEMENT */
 .report-page{
 --photo-height:125px;
 background:#fff;color:#111;padding:16px;
@@ -185,7 +189,7 @@ main{padding:20px 3%}
 .panel{padding:14px}
 .filters input,.filters select{max-width:100%;flex:1 1 100%}
 .report-page{padding:12px}
-.report-photo-grid{gap:6px}
+.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
 }
 @media print{
 body>*:not(#printArea){display:none!important}
@@ -304,7 +308,6 @@ body>*:not(#printArea){display:none!important}
 </div>
 </section>
 
-<!-- REPLACEMENT REPORT -->
 <section class="panel" id="replacementView" hidden>
 <div class="row">
 <div>
@@ -313,90 +316,75 @@ body>*:not(#printArea){display:none!important}
 </div>
 <button onclick="newReplacement()">+ Input Replacement</button>
 </div>
+<p class="local-info">PENYIMPANAN LOKAL HP · Data dan foto Replacement tidak dikirim ke Supabase.</p>
 
 <div id="replacementForm" class="replacement-card" hidden>
-<h3>Form Replacement Report</h3>
+<h3 id="replacementFormTitle">Form Replacement Report</h3>
 <div class="replacement-form">
-
 <div class="field">
 <label>Tanggal *</label>
 <input id="rDate" type="date">
 </div>
-
 <div class="field">
 <label>No. Unit *</label>
 <input id="rUnit" placeholder="Contoh: SM 17">
 </div>
-
 <div class="field">
 <label>HM Unit *</label>
 <input id="rHMUnit" placeholder="Contoh: 14314 H">
 </div>
-
 <div class="field full">
 <label>Item Pekerjaan *</label>
 <input id="rJob" placeholder="Replace Cylinder Steering P3">
 </div>
-
 <div class="field full"><h3>A. DATA COMPONENT YANG DIGANTI</h3></div>
-
 <div class="field">
 <label>Info Comp</label>
 <input id="rOldInfo" placeholder="Andalan">
 </div>
-
 <div class="field">
 <label>Life Comp Hours</label>
 <input id="rLife" placeholder="708 H">
 </div>
-
 <div class="field">
 <label>Alasan Penggantian</label>
 <input id="rReason" placeholder="Macet">
 </div>
-
 <div class="field">
 <label>HM</label>
 <input id="rHM" placeholder="14319">
 </div>
-
 <div class="field full"><h3>B. DATA COMPONENT PENGGANTI</h3></div>
-
 <div class="field">
 <label>Info Comp</label>
 <input id="rNewInfo" placeholder="New Andalan">
 </div>
-
 <div class="field">
 <label>Comp Hours Start</label>
 <input id="rStart" placeholder="0">
 </div>
-
 <div class="field full"><h3>C. DOKUMENTASI FOTO</h3></div>
-
 <div class="field full">
 <label>Ukuran Foto pada Laporan</label>
 <div class="photo-size-control">
 <input id="rPhotoSize" type="range" min="70" max="220" step="10" value="125" oninput="updatePhotoSize()">
 <output id="rPhotoSizeValue">125 px</output>
 </div>
-<small class="muted">Geser untuk mengatur tinggi tampilan foto BEFORE dan AFTER pada laporan.</small>
+<small class="muted">Ukuran tinggi foto BEFORE dan AFTER. Kedua foto dicetak berdampingan.</small>
 </div>
-
-<div class="field full">
+<div class="field">
 <label>Foto Component Lama (BEFORE)</label>
 <input id="rBefore" type="file" accept="image/*">
 <img id="rBeforePreview" class="photo-preview" hidden>
+<small class="muted" id="rBeforeNote"></small>
 </div>
-
-<div class="field full">
+<div class="field">
 <label>Foto Component Baru (AFTER)</label>
 <input id="rAfter" type="file" accept="image/*">
 <img id="rAfterPreview" class="photo-preview" hidden>
+<small class="muted" id="rAfterNote"></small>
 </div>
-
 </div>
-
 <div class="replacement-actions">
 <button onclick="saveReplacement()">Simpan Laporan</button>
 <button class="secondary" onclick="cancelReplacement()">Batal</button>
@@ -407,11 +395,10 @@ body>*:not(#printArea){display:none!important}
 </section>
 
 <div class="notice">
-Data Backlog, Unit, dan History menggunakan Supabase.
-Data Replacement Report masih tersimpan di browser HP.
-Data Replacement belum tersinkron ke perangkat lain.
+Backlog, Unit, dan History menggunakan Supabase.
+Replacement Report beserta foto disimpan lokal di HP menggunakan IndexedDB.
+Lakukan Backup JSON secara berkala agar data Replacement tidak hilang jika data browser terhapus.
 </div>
-
 <p class="muted" style="text-align:center">PLANT MAINTENANCE · SITE SMBR</p>
 </main>
 
@@ -439,6 +426,10 @@ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.
 
 let data={units:[],backlogs:[],history:[]};
 let user=null,role='user',selected=null,mode='new',editId=null;
+let replacements=[];
+let replacementEditId=null;
+let replacementOldPhotos={before:'',after:''};
+let localDB=null;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
@@ -449,6 +440,72 @@ function permissions(){
 document.querySelectorAll('.admin').forEach(x=>x.classList.toggle('hidden',!admin()));
 }
 
+/* DATABASE LOKAL INDEXEDDB */
+function openLocalDB(){
+return new Promise((resolve,reject)=>{
+if(!('indexedDB' in window))return reject(new Error('Browser tidak mendukung IndexedDB.'));
+const req=indexedDB.open('SMBR_PLANT_MAINTENANCE',1);
+req.onupgradeneeded=()=>{
+const d=req.result;
+if(!d.objectStoreNames.contains('replacements')){
+d.createObjectStore('replacements',{keyPath:'id'});
+}
+};
+req.onsuccess=()=>{
+localDB=req.result;
+resolve(localDB);
+};
+req.onerror=()=>reject(req.error||new Error('Gagal membuka database lokal.'));
+});
+}
+
+function localRequest(store,action,value){
+return new Promise((resolve,reject)=>{
+if(!localDB)return reject(new Error('Database lokal belum siap.'));
+const tx=localDB.transaction(store,'readwrite');
+const objectStore=tx.objectStore(store);
+let req;
+if(action==='getAll')req=objectStore.getAll();
+else if(action==='get')req=objectStore.get(value);
+else if(action==='delete')req=objectStore.delete(value);
+else if(action==='clear')req=objectStore.clear();
+else req=objectStore.put(value);
+req.onsuccess=()=>resolve(req.result);
+req.onerror=()=>reject(req.error);
+});
+}
+
+const localGetAll=()=>localRequest('replacements','getAll');
+const localPut=item=>localRequest('replacements','put',item);
+const localDelete=id=>localRequest('replacements','delete',id);
+const localClear=()=>localRequest('replacements','clear');
+
+async function loadReplacements(){
+replacements=await localGetAll();
+replacements.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+}
+
+/* PINDAHKAN DATA REPLACEMENT LAMA DARI LOCALSTORAGE */
+async function migrateOldReplacementData(){
+try{
+const old=localStorage.getItem('smbr_replacements');
+if(!old)return;
+const list=JSON.parse(old);
+if(!Array.isArray(list))return;
+for(const item of list){
+if(item&&item.id){
+const exists=await localRequest('replacements','get',item.id);
+if(!exists)await localPut(item);
+}
+}
+localStorage.removeItem('smbr_replacements');
+}catch(e){
+console.warn('Migrasi data Replacement:',e);
+alert('Data Replacement lama belum berhasil dipindahkan. Jangan hapus data browser. Coba muat ulang aplikasi.');
+}
+}
+
+/* LOGIN SUPABASE */
 async function loginGoogle(){
 $('loginMsg').textContent='Mengalihkan ke Google...';
 const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
@@ -462,6 +519,14 @@ location.reload();
 
 async function init(){
 $('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+try{
+await openLocalDB();
+await migrateOldReplacementData();
+await loadReplacements();
+}catch(e){
+alert('Database lokal gagal dibuka: '+e.message);
+return;
+}
 const{data:{session},error}=await db.auth.getSession();
 if(error){$('loginMsg').textContent=error.message;return;}
 if(session)await accept(session);
@@ -491,7 +556,6 @@ db.from('pm_history').select('*').order('completed_on',{ascending:false})
 if(u.error)throw u.error;
 if(b.error)throw b.error;
 if(h.error)throw h.error;
-
 data.units=(u.data||[]).map(x=>({id:x.id,code:x.code,name:x.name,model:x.model,active:x.active}));
 data.backlogs=(b.data||[]).map(x=>({id:x.id,code:x.code,unitId:x.unit_id,title:x.title,desc:x.description,priority:x.priority,status:x.status,reported:x.reported_on,pic:x.assignee}));
 data.history=h.data||[];
@@ -518,7 +582,6 @@ $('sUnits').textContent=data.units.filter(u=>u.active).length;
 $('sBacklogs').textContent=active.length;
 $('sP1').textContent=active.filter(b=>b.priority==='P1').length;
 $('sDone').textContent=data.history.filter(h=>(h.completed_on||'').slice(0,7)===today().slice(0,7)).length;
-
 $('unitList').hidden=!!selected;
 $('unitDetail').hidden=!selected;
 
@@ -780,7 +843,7 @@ let s='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').jo
 let a=document.createElement('a');
 let u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));
 a.href=u;a.download=name;a.click();
-URL.revokeObjectURL(u);
+setTimeout(()=>URL.revokeObjectURL(u),1500);
 }
 
 function exportCSV(){
@@ -829,11 +892,31 @@ window.onafterprint=()=>{el.hidden=true;el.innerHTML='';};
 window.print();
 }
 
-function backup(){
+/* BACKUP: DATA SUPABASE + REPLACEMENT LOKAL DAN FOTO */
+async function backup(){
 if(!admin())return;
-let a=document.createElement('a');
-let u=URL.createObjectURL(new Blob([JSON.stringify({units:data.units,backlogs:data.backlogs,history:data.history},null,2)],{type:'application/json'}));
-a.href=u;a.download='backup_plant_maintenance_smbr.json';a.click();URL.revokeObjectURL(u);
+try{
+await loadReplacements();
+const payload={
+app:'PLANT MAINTENANCE SITE SMBR',
+version:2,
+exportedAt:new Date().toISOString(),
+units:data.units,
+backlogs:data.backlogs,
+history:data.history,
+replacements:replacements
+};
+const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='backup_plant_maintenance_smbr.json';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+alert('Backup berhasil dibuat. File berisi data Replacement dan foto yang tersimpan di HP.');
+}catch(e){
+alert('Backup gagal: '+e.message);
+}
 }
 
 async function restore(e){
@@ -842,15 +925,20 @@ let f=e.target.files[0];
 if(!f)return;
 try{
 let x=JSON.parse(await f.text());
-if(!Array.isArray(x.units)||!Array.isArray(x.backlogs))throw Error('Format backup tidak sesuai');
-if(!confirm('Gabungkan data unit dan backlog dari backup?'))return;
+if(!Array.isArray(x.units)||!Array.isArray(x.backlogs))throw Error('Format backup tidak sesuai.');
+if(!confirm('Gabungkan data unit, backlog, history, dan Replacement dari backup?'))return;
+
+/* RESTORE DATA SUPABASE */
 for(let u of x.units){
-let r=await db.from('pm_units').upsert({code:u.code,name:u.name,model:u.model||'',active:u.active!==false},{onConflict:'code'});
+let r=await db.from('pm_units').upsert({
+code:u.code,name:u.name,model:u.model||'',active:u.active!==false
+},{onConflict:'code'});
 if(r.error)throw r.error;
 }
 let{data:us,error}=await db.from('pm_units').select('id,code');
 if(error)throw error;
 let map=Object.fromEntries(us.map(u=>[u.code,u.id]));
+
 for(let b of x.backlogs){
 let c=x.units.find(u=>u.id===b.unitId)?.code;
 if(!map[c])continue;
@@ -861,31 +949,39 @@ reported_on:b.reported||today(),assignee:b.pic||''
 },{onConflict:'code'});
 if(r.error)throw r.error;
 }
-alert('Restore selesai.');
+
+/* RESTORE HISTORY */
+if(Array.isArray(x.history)){
+for(const h of x.history){
+const r=await db.from('pm_history').upsert({
+backlog_id:h.backlog_id||null,
+code:h.code,unit_code:h.unit_code,title:h.title,
+repair:h.repair||'',k3:!!h.k3,lotto:!!h.lotto,
+completed_on:h.completed_on||today()
+},{onConflict:'id'});
+if(r.error){
+console.warn('History tidak dapat dipulihkan:',r.error.message);
+}
+}
+}
+ 
+/* RESTORE REPLACEMENT KE INDEXEDDB HP */
+if(Array.isArray(x.replacements)){
+for(const item of x.replacements){
+if(item&&item.id)await localPut(item);
+}
+await loadReplacements();
+}
+alert('Restore selesai. Data Replacement dan foto sudah dimasukkan ke penyimpanan HP.');
 await refresh();
-}catch(err){alert('Restore gagal: '+err.message);}
-finally{e.target.value='';}
-}
-
-/* REPLACEMENT REPORT */
-let replacements=[];
-try{
-replacements=JSON.parse(localStorage.getItem('smbr_replacements')||'[]');
-if(!Array.isArray(replacements))replacements=[];
-}catch(e){replacements=[];}
-
-let replacementEditId=null;
-
-function saveReplacementStorage(){
-try{
-localStorage.setItem('smbr_replacements',JSON.stringify(replacements));
-return true;
-}catch(e){
-alert('Penyimpanan browser penuh. Kurangi ukuran foto.');
-return false;
+}catch(err){
+alert('Restore gagal: '+err.message);
+}finally{
+e.target.value='';
 }
 }
 
+/* REPLACEMENT REPORT - SEMUA LOKAL */
 function updatePhotoSize(){
 const size=Math.max(70,Math.min(220,Number($('rPhotoSize').value)||125));
 $('rPhotoSizeValue').textContent=size+' px';
@@ -894,22 +990,26 @@ $(id).style.height=size+'px';
 });
 }
 
-function newReplacement(){
-replacementEditId=null;
-const fields=[
-'rDate','rUnit','rHMUnit','rJob','rOldInfo','rLife',
-'rReason','rHM','rNewInfo','rStart'
-];
+function clearReplacementForm(){
+const fields=['rDate','rUnit','rHMUnit','rJob','rOldInfo','rLife','rReason','rHM','rNewInfo','rStart'];
 fields.forEach(id=>$(id).value='');
 $('rDate').value=today();
 $('rPhotoSize').value=125;
 updatePhotoSize();
-
 ['rBefore','rAfter'].forEach(id=>$(id).value='');
 ['rBeforePreview','rAfterPreview'].forEach(id=>{
 $(id).hidden=true;
 $(id).removeAttribute('src');
 });
+$('rBeforeNote').textContent='';
+$('rAfterNote').textContent='';
+replacementOldPhotos={before:'',after:''};
+}
+
+function newReplacement(){
+replacementEditId=null;
+clearReplacementForm();
+$('replacementFormTitle').textContent='Form Replacement Report';
 $('replacementForm').hidden=false;
 $('replacementForm').scrollIntoView({behavior:'smooth'});
 }
@@ -917,13 +1017,14 @@ $('replacementForm').scrollIntoView({behavior:'smooth'});
 function cancelReplacement(){
 $('replacementForm').hidden=true;
 replacementEditId=null;
+replacementOldPhotos={before:'',after:''};
 }
 
 function readPhoto(file){
 return new Promise((resolve,reject)=>{
 if(!file)return resolve('');
 if(!file.type.startsWith('image/'))return reject(new Error('File harus berupa gambar.'));
-if(file.size>3*1024*1024)return reject(new Error('Ukuran foto maksimal 3 MB.'));
+if(file.size>3*1024*1024)return reject(new Error('Ukuran foto maksimal 3 MB per foto.'));
 const reader=new FileReader();
 reader.onload=()=>resolve(reader.result);
 reader.onerror=()=>reject(new Error('Gagal membaca foto.'));
@@ -935,7 +1036,14 @@ function previewReplacement(inputId,previewId){
 $(inputId).addEventListener('change',async()=>{
 const file=$(inputId).files[0];
 const preview=$(previewId);
-if(!file){preview.hidden=true;return;}
+if(!file){
+if(inputId==='rBefore'&&replacementOldPhotos.before){
+preview.src=replacementOldPhotos.before;preview.hidden=false;
+}else if(inputId==='rAfter'&&replacementOldPhotos.after){
+preview.src=replacementOldPhotos.after;preview.hidden=false;
+}else preview.hidden=true;
+return;
+}
 try{
 preview.src=await readPhoto(file);
 preview.hidden=false;
@@ -947,9 +1055,40 @@ preview.hidden=true;
 }
 });
 }
-
 previewReplacement('rBefore','rBeforePreview');
 previewReplacement('rAfter','rAfterPreview');
+
+async function editReplacement(id){
+const r=replacements.find(x=>x.id===id);
+if(!r)return;
+replacementEditId=id;
+replacementOldPhotos={before:r.before||'',after:r.after||''};
+$('rDate').value=r.date||today();
+$('rUnit').value=r.unit||'';
+$('rHMUnit').value=r.hmUnit||'';
+$('rJob').value=r.job||'';
+$('rOldInfo').value=r.oldInfo||'';
+$('rLife').value=r.life||'';
+$('rReason').value=r.reason||'';
+$('rHM').value=r.hm||'';
+$('rNewInfo').value=r.newInfo||'';
+$('rStart').value=r.start||'';
+$('rPhotoSize').value=r.photoSize||125;
+updatePhotoSize();
+
+$('rBefore').value='';
+$('rAfter').value='';
+$('rBeforePreview').src=r.before||'';
+$('rBeforePreview').hidden=!r.before;
+$('rAfterPreview').src=r.after||'';
+$('rAfterPreview').hidden=!r.after;
+$('rBeforeNote').textContent=r.before?'Foto lama tetap digunakan jika tidak diganti.':'Belum ada foto.';
+$('rAfterNote').textContent=r.after?'Foto lama tetap digunakan jika tidak diganti.':'Belum ada foto.';
+
+$('replacementFormTitle').textContent='Edit Replacement Report';
+$('replacementForm').hidden=false;
+$('replacementForm').scrollIntoView({behavior:'smooth'});
+}
 
 async function saveReplacement(){
 const required=[
@@ -960,8 +1099,9 @@ for(const [id,label] of required){
 if(!$(id).value.trim())return alert(label+' wajib diisi.');
 }
 try{
-const before=await readPhoto($('rBefore').files[0]);
-const after=await readPhoto($('rAfter').files[0]);
+const newBefore=await readPhoto($('rBefore').files[0]);
+const newAfter=await readPhoto($('rAfter').files[0]);
+const existing=replacements.find(x=>x.id===replacementEditId);
 const record={
 id:replacementEditId||'REP-'+Date.now(),
 date:$('rDate').value,
@@ -975,18 +1115,32 @@ hm:$('rHM').value.trim(),
 newInfo:$('rNewInfo').value.trim(),
 start:$('rStart').value.trim(),
 photoSize:Number($('rPhotoSize').value)||125,
-before,after,
-createdAt:new Date().toISOString()
+before:newBefore||replacementOldPhotos.before||'',
+after:newAfter||replacementOldPhotos.after||'',
+createdAt:existing?.createdAt||new Date().toISOString(),
+updatedAt:new Date().toISOString()
 };
-const index=replacements.findIndex(x=>x.id===record.id);
-if(index>=0)replacements[index]=record;
-else replacements.unshift(record);
-if(!saveReplacementStorage())return;
-alert('Replacement Report berhasil disimpan di browser HP.');
+await localPut(record);
+await loadReplacements();
+alert('Replacement Report berhasil disimpan di HP.');
 cancelReplacement();
 renderReplacements();
 }catch(e){
 alert('Gagal menyimpan: '+e.message);
+}
+}
+
+async function changeReplacementSize(id,value){
+const r=replacements.find(x=>x.id===id);
+if(!r)return;
+r.photoSize=Math.max(70,Math.min(220,Number(value)||125));
+r.updatedAt=new Date().toISOString();
+try{
+await localPut(r);
+const out=$('sizeValue-'+id);
+if(out)out.textContent=r.photoSize+' px';
+}catch(e){
+alert('Gagal menyimpan ukuran foto: '+e.message);
 }
 }
 
@@ -1007,17 +1161,14 @@ return `
 <div class="report-line"><b>No. Unit:</b> ${esc(r.unit)}</div>
 <div class="report-line"><b>HM Unit:</b> ${esc(r.hmUnit)}</div>
 <div class="report-line"><b>Item Pekerjaan:</b> ${esc(r.job)}</div>
-
 <h3>A. DATA COMPONENT YANG DIGANTI</h3>
 <div class="report-line"><b>Info Comp:</b> ${esc(r.oldInfo||'-')}</div>
 <div class="report-line"><b>Life Comp Hours:</b> ${esc(r.life||'-')}</div>
 <div class="report-line"><b>Alasan Penggantian:</b> ${esc(r.reason||'-')}</div>
 <div class="report-line"><b>HM:</b> ${esc(r.hm||'-')}</div>
-
 <h3>B. DATA COMPONENT PENGGANTI</h3>
 <div class="report-line"><b>Info Comp:</b> ${esc(r.newInfo||'-')}</div>
 <div class="report-line"><b>Comp Hours Start:</b> ${esc(r.start||'-')}</div>
-
 <h3>C. DOKUMENTASI FOTO</h3>
 <div class="report-photo-grid">
 ${photo(r.before,'COMPONENT LAMA — BEFORE')}
@@ -1039,11 +1190,18 @@ $('replacementList').innerHTML=replacements.map(r=>`
 <p><b>HM Unit:</b> ${esc(r.hmUnit)}</p>
 <p><b>Component lama:</b> ${esc(r.oldInfo||'-')}</p>
 <p><b>Component baru:</b> ${esc(r.newInfo||'-')}</p>
+<div class="saved-size">
+<label>Atur ukuran foto laporan: <b id="sizeValue-${esc(r.id)}">${Number(r.photoSize)||125} px</b></label>
+<input type="range" min="70" max="220" step="10" value="${Number(r.photoSize)||125}"
+onchange="changeReplacementSize('${esc(r.id)}',this.value)">
+<small class="muted">BEFORE dan AFTER akan berubah dengan ukuran yang sama.</small>
+</div>
 <div class="replacement-actions">
 <button class="small" onclick="printReplacementReport('${esc(r.id)}')">Cetak / PDF</button>
 <button class="secondary small" onclick="saveReplacementJPG('${esc(r.id)}')">Simpan JPG</button>
+<button class="secondary small" onclick="editReplacement('${esc(r.id)}')">Edit Laporan</button>
 <button class="secondary small" onclick="shareReplacement('${esc(r.id)}')">Bagikan</button>
-${admin()?`<button class="danger small" onclick="deleteReplacement('${esc(r.id)}')">Hapus</button>`:''}
+<button class="danger small" onclick="deleteReplacement('${esc(r.id)}')">Hapus</button>
 </div>
 </div>`).join('')||'<p class="muted">Belum ada laporan Replacement.</p>';
 }
@@ -1059,12 +1217,13 @@ img.onerror=resolve;
 }));
 }
 
-function printReplacementReport(id){
+async function printReplacementReport(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
 const el=$('printArea');
 el.hidden=false;
 el.innerHTML=replacementHTML(r);
+await waitForImages(el);
 window.onafterprint=()=>{
 el.hidden=true;
 el.innerHTML='';
@@ -1076,18 +1235,14 @@ async function saveReplacementJPG(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
 if(!window.html2canvas)return alert('Library JPG belum termuat. Periksa koneksi internet.');
-
 const el=$('printArea');
 el.hidden=false;
 el.innerHTML=replacementHTML(r);
-
 try{
 const page=el.querySelector('.report-page');
 await waitForImages(page);
 const canvas=await html2canvas(page,{
-scale:2,
-backgroundColor:'#ffffff',
-useCORS:true
+scale:2,backgroundColor:'#ffffff',useCORS:true
 });
 const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
 if(!blob)throw new Error('Gagal membuat JPG.');
@@ -1108,27 +1263,30 @@ el.innerHTML='';
 async function shareReplacement(id){
 const r=replacements.find(x=>x.id===id);
 if(!r)return;
-if(!navigator.share)return alert('Fitur berbagi tidak tersedia. Gunakan Simpan JPG.');
-try{
-await navigator.share({
-title:'Replacement Report SITE BATURAJA',
-text:
+const text=
 'REPLACEMENT REPORT SITE BATURAJA\n'+
 'Tanggal: '+r.date+'\n'+
 'Unit: '+r.unit+'\n'+
 'HM Unit: '+r.hmUnit+'\n'+
 'Pekerjaan: '+r.job+'\n'+
 'Component lama: '+r.oldInfo+'\n'+
-'Component baru: '+r.newInfo
-});
+'Component baru: '+r.newInfo;
+if(!navigator.share)return alert('Fitur berbagi tidak tersedia di browser ini.');
+try{
+await navigator.share({title:'Replacement Report SITE BATURAJA',text});
 }catch(e){}
 }
 
-function deleteReplacement(id){
-if(!admin())return alert('Hanya Admin yang dapat menghapus.');
-if(!confirm('Hapus laporan Replacement ini?'))return;
-replacements=replacements.filter(x=>x.id!==id);
-if(saveReplacementStorage())renderReplacements();
+async function deleteReplacement(id){
+if(!confirm('Hapus laporan Replacement ini beserta foto BEFORE dan AFTER?'))return;
+try{
+await localDelete(id);
+await loadReplacements();
+renderReplacements();
+alert('Laporan Replacement dihapus dari penyimpanan HP.');
+}catch(e){
+alert('Gagal menghapus: '+e.message);
+}
 }
 
 /* MULAI APLIKASI */
