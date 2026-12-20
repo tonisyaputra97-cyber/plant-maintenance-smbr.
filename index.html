@@ -19,8 +19,6 @@ button:hover{filter:brightness(1.1)}
 .danger{background:#51252b;color:#ffdadd}
 .small{font-size:12px;padding:7px 11px}
 .hidden,[hidden]{display:none!important}
-
-/* HEADER */
 header{position:sticky;top:0;z-index:10;background:#0c1727ed;border-bottom:1px solid var(--line);padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-left:6px}
 .brand h1{font-size:15px;margin:0;white-space:nowrap}
@@ -96,14 +94,10 @@ th{background:#203149;color:var(--yellow)}
 .notification-list{display:grid;gap:9px}
 .notification-item{padding:12px;background:#0d1b2d;border:1px solid var(--line);border-radius:9px}
 .notification-item small{display:block;color:var(--muted);margin-top:5px}
-
-/* HEADER LOGO PADA HASIL CETAK */
 .print-company-header,.report-company-header{display:flex;align-items:flex-start;justify-content:flex-start;gap:25px;border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:15px}
 .print-company-header img,.report-company-header img{width:85px;height:75px;object-fit:contain}
 .print-company-header h1,.report-company-header h2{margin:0;color:#111;font-size:17px}
 .print-company-header p,.report-company-header p{margin:3px 0;color:#333;font-size:11px}
-
-/* LAPORAN REPLACEMENT */
 .report-page{--photo-height:125px;background:#fff;color:#111;padding:16px;font:10px/1.35 Arial,sans-serif;width:100%}
 .report-page h2,.report-page h3{color:#111}
 .report-page h2{font-size:16px;margin:2px 0}
@@ -115,29 +109,16 @@ th{background:#203149;color:var(--yellow)}
 .report-photo img{display:block;width:100%;height:var(--photo-height);object-fit:contain;border:1px solid #bbb;margin-top:4px}
 .report-photo-empty{height:var(--photo-height);border:1px dashed #aaa;display:grid;place-items:center;color:#777;font-size:10px}
 #printArea{background:white;color:#111}
-
-@media(max-width:850px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.units{grid-template-columns:repeat(2,1fr)}
-}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.units{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:550px){
-header{padding:9px 3%}
-.logo{width:58px;height:58px}
-.brand{margin-left:6px;gap:8px}
-.brand h1{font-size:12px;white-space:nowrap}
-main{padding:20px 3%}
-.stats{gap:8px}
-.stat{padding:13px}
-.stat b{font-size:27px}
-.stat-icon{width:40px;height:40px}
-.stat-icon svg{width:24px;height:24px}
-.units{grid-template-columns:1fr}
-.form,.replacement-form{grid-template-columns:1fr}
-.field.full{grid-column:auto}
-.panel{padding:14px}
-.filters input,.filters select{max-width:100%;flex:1 1 100%}
-.report-page{padding:12px}
-.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
+header{padding:9px 3%}.logo{width:58px;height:58px}
+.brand{margin-left:6px;gap:8px}.brand h1{font-size:12px;white-space:nowrap}
+main{padding:20px 3%}.stats{gap:8px}.stat{padding:13px}
+.stat b{font-size:27px}.stat-icon{width:40px;height:40px}
+.stat-icon svg{width:24px;height:24px}.units{grid-template-columns:1fr}
+.form,.replacement-form{grid-template-columns:1fr}.field.full{grid-column:auto}
+.panel{padding:14px}.filters input,.filters select{max-width:100%;flex:1 1 100%}
+.report-page{padding:12px}.report-photo-grid{grid-template-columns:1fr 1fr;gap:6px}
 }
 @media print{
 body>*:not(#printArea){display:none!important}
@@ -388,7 +369,12 @@ $('userInfo').textContent=(p?.full_name||user.email)+' · '+role;
 $('login').classList.add('hidden');
 permissions();
 await refresh();
+try{
 await loadReplacements();
+}catch(e){
+console.error('Gagal memuat Replacement Report:',e);
+alert('Gagal memuat Replacement Report: '+e.message);
+}
 await setupNotifications();
 renderReplacements();
 render();
@@ -515,11 +501,6 @@ function modal(title,html){
 $('modalTitle').textContent=title;
 $('modalBody').innerHTML=html;
 $('modal').classList.add('show');
-}
-function closeModal(){
-$('modal').classList.remove('show');
-$('saveBtn').onclick=saveModal;
-mode='new';editId=null;
 }
 function options(id){
 return data.units.filter(u=>u.active).map(u=>
@@ -874,7 +855,6 @@ canEdit:true
 replacements=[...localOnly,...merged];
 replacements.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 }
-
 /* FORM REPLACEMENT */
 function updatePhotoSize(){
 const size=Math.max(70,Math.min(220,Number($('rPhotoSize').value)||125));
@@ -1176,11 +1156,9 @@ if(!r)return;
 if(!r.canEdit)return alert('Hanya pembuat laporan yang dapat menghapus laporan ini.');
 if(!confirm('Hapus laporan Replacement ini beserta foto BEFORE dan AFTER dari HP Anda?'))return;
 try{
-/* Hapus metadata milik pembuat dari Supabase */
 const{error}=await db.from('pm_replacement_reports')
 .delete().eq('owner_id',user.id).eq('local_id',id);
 if(error)throw error;
-/* Hapus foto lokal dari perangkat pembuat */
 await localDelete(id);
 await loadReplacements();
 renderReplacements();
@@ -1191,31 +1169,19 @@ alert('Gagal menghapus: '+e.message);
 }
 }
 
-/* NOTIFIKASI AKTIVITAS REPLACEMENT REPORT */
-async function setupNotifications(){
+/* NOTIFIKASI SUPABASE - PERBAIKAN */
+async function loadNotifications(){
 try{
-if(notificationChannel){
-await db.removeChannel(notificationChannel);
-notificationChannel=null;
-}
 const{data:rows,error}=await db.from('pm_notifications')
-.select('*').order('created_at',{ascending:false}).limit(30);
+.select('*').order('created_at',{ascending:false}).limit(100);
 if(error)throw error;
 notifications=rows||[];
 renderNotificationCount();
-
-notificationChannel=db.channel('pm-notifications-'+user.id)
-.on('postgres_changes',{
-event:'INSERT',schema:'public',table:'pm_notifications'
-},payload=>{
-const item=payload.new;
-notifications.unshift(item);
-notifications=notifications.slice(0,30);
-renderNotificationCount();
-})
-.subscribe();
+return notifications;
 }catch(e){
-console.warn('Notifikasi belum aktif:',e.message);
+console.error('Gagal memuat notifikasi:',e);
+$('notificationCount').textContent='!';
+return [];
 }
 }
 
@@ -1223,7 +1189,44 @@ function renderNotificationCount(){
 $('notificationCount').textContent=notifications.length;
 }
 
-function showNotifications(){
+async function setupNotifications(){
+try{
+await loadNotifications();
+
+if(notificationChannel){
+await db.removeChannel(notificationChannel);
+notificationChannel=null;
+}
+
+notificationChannel=db.channel('pm-notifications-live')
+.on('postgres_changes',{
+event:'INSERT',
+schema:'public',
+table:'pm_notifications'
+},payload=>{
+const item=payload.new;
+if(item&&!notifications.some(n=>n.id===item.id)){
+notifications.unshift(item);
+notifications=notifications.slice(0,100);
+}
+renderNotificationCount();
+
+if($('modal').classList.contains('show')){
+showNotifications();
+}
+})
+.subscribe(status=>{
+console.log('Realtime notifikasi:',status);
+});
+}catch(e){
+console.error('Setup notifikasi gagal:',e);
+$('notificationCount').textContent='!';
+}
+}
+
+async function showNotifications(){
+await loadNotifications();
+
 const html=notifications.length
 ?`<div class="notification-list">${notifications.map(n=>`
 <div class="notification-item">
@@ -1231,14 +1234,17 @@ const html=notifications.length
 <small>${esc(n.actor_name||'Pengguna')} · ${n.created_at?new Date(n.created_at).toLocaleString('id-ID'):'-'}</small>
 </div>`).join('')}</div>`
 :'<p class="muted">Belum ada notifikasi.</p>';
+
 modal('Notifikasi Aktivitas',html);
 $('saveBtn').style.display='none';
 }
+
 function closeModal(){
 $('modal').classList.remove('show');
 $('saveBtn').style.display='';
 $('saveBtn').onclick=saveModal;
-mode='new';editId=null;
+mode='new';
+editId=null;
 }
 
 /* MULAI APLIKASI */
