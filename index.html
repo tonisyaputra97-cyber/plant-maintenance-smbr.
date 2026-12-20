@@ -94,6 +94,7 @@ th{background:#203149;color:var(--yellow)}
 .notification-list{display:grid;gap:9px}
 .notification-item{padding:12px;background:#0d1b2d;border:1px solid var(--line);border-radius:9px}
 .notification-item small{display:block;color:var(--muted);margin-top:5px}
+.notification-item .notification-actions{display:flex;justify-content:flex-end;margin-top:9px}
 .print-company-header,.report-company-header{display:flex;align-items:flex-start;justify-content:flex-start;gap:25px;border-bottom:2px solid #222;padding-bottom:12px;margin-bottom:15px}
 .print-company-header img,.report-company-header img{width:85px;height:75px;object-fit:contain}
 .print-company-header h1,.report-company-header h2{margin:0;color:#111;font-size:17px}
@@ -855,6 +856,7 @@ canEdit:true
 replacements=[...localOnly,...merged];
 replacements.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 }
+
 /* FORM REPLACEMENT */
 function updatePhotoSize(){
 const size=Math.max(70,Math.min(220,Number($('rPhotoSize').value)||125));
@@ -983,10 +985,8 @@ updatedAt:new Date().toISOString(),
 creatorName:existing?.creatorName||user.user_metadata?.full_name||user.email
 };
 
-/* Simpan foto dan data lokal dahulu */
 await localPut(record);
 
-/* Kirim metadata saja ke Supabase */
 try{
 await syncReplacementMetadata(record);
 }catch(syncError){
@@ -1169,15 +1169,20 @@ alert('Gagal menghapus: '+e.message);
 }
 }
 
-/* NOTIFIKASI SUPABASE - PERBAIKAN */
+/* BAGIAN 1 SELESAI — LANJUTKAN DENGAN BAGIAN 2 */
+/* NOTIFIKASI SUPABASE - BISA HAPUS SATU ATAU SEMUA */
+
 async function loadNotifications(){
 try{
 const{data:rows,error}=await db.from('pm_notifications')
 .select('*').order('created_at',{ascending:false}).limit(100);
+
 if(error)throw error;
+
 notifications=rows||[];
 renderNotificationCount();
 return notifications;
+
 }catch(e){
 console.error('Gagal memuat notifikasi:',e);
 $('notificationCount').textContent='!';
@@ -1200,45 +1205,112 @@ notificationChannel=null;
 
 notificationChannel=db.channel('pm-notifications-live')
 .on('postgres_changes',{
-event:'INSERT',
+event:'*',
 schema:'public',
 table:'pm_notifications'
-},payload=>{
-const item=payload.new;
-if(item&&!notifications.some(n=>n.id===item.id)){
-notifications.unshift(item);
-notifications=notifications.slice(0,100);
-}
-renderNotificationCount();
+},async()=>{
+await loadNotifications();
 
-if($('modal').classList.contains('show')){
+if($('modal').classList.contains('show') &&
+$('modalTitle').textContent==='Notifikasi Aktivitas'){
 showNotifications();
 }
 })
 .subscribe(status=>{
 console.log('Realtime notifikasi:',status);
 });
+
 }catch(e){
 console.error('Setup notifikasi gagal:',e);
 $('notificationCount').textContent='!';
 }
 }
 
+/* TAMPILKAN NOTIFIKASI */
 async function showNotifications(){
 await loadNotifications();
 
 const html=notifications.length
-?`<div class="notification-list">${notifications.map(n=>`
+?`
+<div class="actions" style="justify-content:space-between;margin-bottom:12px">
+<span class="muted">${notifications.length} notifikasi terbaru</span>
+<button class="danger small" onclick="deleteAllNotifications()">
+Hapus Semua
+</button>
+</div>
+
+<div class="notification-list">
+${notifications.map(n=>`
 <div class="notification-item">
 <b>${esc(n.message||'Aktivitas baru')}</b>
-<small>${esc(n.actor_name||'Pengguna')} · ${n.created_at?new Date(n.created_at).toLocaleString('id-ID'):'-'}</small>
-</div>`).join('')}</div>`
+<small>
+${esc(n.actor_name||'Pengguna')}
+·
+${n.created_at?new Date(n.created_at).toLocaleString('id-ID'):'-'}
+</small>
+<div class="notification-actions">
+<button class="danger small"
+onclick="deleteNotification(${Number(n.id)})">
+Hapus
+</button>
+</div>
+</div>
+`).join('')}
+</div>
+`
 :'<p class="muted">Belum ada notifikasi.</p>';
 
 modal('Notifikasi Aktivitas',html);
 $('saveBtn').style.display='none';
 }
 
+/* HAPUS SATU NOTIFIKASI */
+async function deleteNotification(id){
+if(!confirm('Hapus notifikasi ini untuk semua pengguna?'))return;
+
+try{
+const{error}=await db.from('pm_notifications')
+.delete()
+.eq('id',id);
+
+if(error)throw error;
+
+notifications=notifications.filter(n=>Number(n.id)!==Number(id));
+renderNotificationCount();
+
+await showNotifications();
+
+}catch(e){
+alert('Gagal menghapus notifikasi: '+e.message);
+}
+}
+
+/* HAPUS SEMUA NOTIFIKASI */
+async function deleteAllNotifications(){
+if(!notifications.length)return alert('Tidak ada notifikasi untuk dihapus.');
+
+if(!confirm('Hapus SEMUA notifikasi untuk seluruh pengguna? Tindakan ini tidak dapat dibatalkan.'))return;
+
+try{
+const{error}=await db.from('pm_notifications')
+.delete()
+.not('id','is',null);
+
+if(error)throw error;
+
+notifications=[];
+renderNotificationCount();
+
+await showNotifications();
+
+alert('Semua notifikasi berhasil dihapus.');
+
+}catch(e){
+alert('Gagal menghapus semua notifikasi: '+e.message);
+}
+}
+
+/* MODAL */
 function closeModal(){
 $('modal').classList.remove('show');
 $('saveBtn').style.display='';
@@ -1249,6 +1321,7 @@ editId=null;
 
 /* MULAI APLIKASI */
 init();
+
 </script>
 </body>
 </html>
