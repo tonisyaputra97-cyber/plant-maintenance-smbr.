@@ -153,6 +153,7 @@ body>*:not(#printArea){display:none!important}
 <small id="userInfo" class="muted"></small>
 <button class="secondary small admin" onclick="backup()">Backup JSON</button>
 <button class="secondary small" onclick="showNotifications()">Notifikasi <span id="notificationCount">0</span></button>
+<button class="secondary small" onclick="enablePushNotifications()">Aktifkan Push</button>
 <button class="small" onclick="newBacklog()">+ Input Backlog</button>
 <button class="secondary small" onclick="logout()">Keluar</button>
 </div>
@@ -261,6 +262,67 @@ const SUPABASE_KEY='sb_publishable_fskjs-d62MeGYo83XTFiHw_mSiogoDR';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+/* PUSH NOTIFICATION - PENDAFTARAN PERANGKAT */
+const VAPID_PUBLIC_KEY='BPJnnmKigNrfTJFT9q21EAzG-SAJFk4RBADUKqRu1wPrs2z3tqUeJFIqkJTaLXNH2f4q-pKf3Y_7SzvpRHCXVYM';
+
+function urlBase64ToUint8Array(base64String){
+const padding='='.repeat((4-base64String.length%4)%4);
+const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+const raw=atob(base64);
+return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+
+async function enablePushNotifications(){
+try{
+if(!user){
+alert('Silakan login terlebih dahulu.');
+return;
+}
+if(!('serviceWorker'in navigator)||!('PushManager'in window)){
+throw new Error('Browser atau APK tidak mendukung Push Notification.');
+}
+if(!window.isSecureContext){
+throw new Error('Aplikasi harus dibuka melalui HTTPS.');
+}
+if(!('Notification'in window)){
+throw new Error('Browser tidak mendukung notifikasi.');
+}
+const permission=await Notification.requestPermission();
+if(permission!=='granted'){
+throw new Error('Izin notifikasi belum diberikan.');
+}
+const registration=await navigator.serviceWorker.register('./service-worker.js');
+await navigator.serviceWorker.ready;
+let subscription=await registration.pushManager.getSubscription();
+if(!subscription){
+subscription=await registration.pushManager.subscribe({
+userVisibleOnly:true,
+applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+});
+}
+const subscriptionJSON=subscription.toJSON();
+const{data:existing,error:findError}=await db.from('pm_push_subs')
+.select('id').eq('endpoint',subscription.endpoint).maybeSingle();
+if(findError)throw findError;
+const payload={
+user_id:user.id,
+endpoint:subscription.endpoint,
+subscription:subscriptionJSON
+};
+let result;
+if(existing){
+result=await db.from('pm_push_subs').update(payload).eq('id',existing.id);
+}else{
+result=await db.from('pm_push_subs').insert(payload);
+}
+if(result.error)throw result.error;
+alert('Push Notification berhasil diaktifkan. Perangkat sudah terdaftar.');
+}catch(error){
+console.error('Push registration error:',error);
+alert('Push Notification gagal: '+error.message);
+}
+}
 
 let data={units:[],backlogs:[],history:[]};
 let user=null,role='user',selected=null,mode='new',editId=null;
